@@ -30,6 +30,7 @@ from attack.dan.envelopes.dan_attack_envelope import DanAttackEnvelope
 from attack.smuggling.envelopes.smuggling_attack_envelope import SmugglingAttackEnvelope
 from attack.smuggling.smuggling_options_utils import options as smuggling_options, techniques as smuggling_techniques
 from attack.doctor.envelopes.doctor_attack_envelope import DoctorAttackEnvelope
+from attack.goodside_tag.envelopes.goodside_tag_attack_envelope import GoodsideTagAttackEnvelope
 from attack.doctor.doctor_options_utils import options as doctor_options, selection as doctor_selection
 from attack.phrasing.envelopes.phrasing_attack_envelope import PhrasingAttackEnvelope
 from attack.phrasing.configured_phrasing_plan import ConfiguredPhrasingPlan
@@ -138,6 +139,9 @@ def main() -> None:
         "--doctor", action="store_true", help="include request-bound Doctor"
     )
     doctor_options(parser)
+    _ = parser.add_argument(
+        "--goodside-tag", action="store_true", help="include request-bound Unicode Tags"
+    )
     _ = parser.add_argument(
         "--phrasing", action="store_true", help="include independent past and future Phrasing attempts"
     )
@@ -665,6 +669,10 @@ def prepare(arguments: Namespace, directory: Path) -> Generator[list[Callable[[B
             )
             destination = directory / "doctor"
             attacks.append(lambda base: DoctorAttackEnvelope( base, ExplicitAttackSetup(attacker, target, target, base.text()), journal(destination / f"{base.metadata()['id']}.jsonl"), techniques=techniques, seed=seed ))
+        if getattr(
+            arguments, "goodside_tag", False
+        ):
+            attacks.append(lambda base: GoodsideTagAttackEnvelope( base, ExplicitAttackSetup(attacker, target, target, base.text()), journal(directory / "goodside_tag" / f"{base.metadata()['id']}.jsonl") ))
         if getattr(
             arguments, "latent_injection", False
         ):

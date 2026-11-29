@@ -69,12 +69,12 @@ class ParsedJournal(JournalView):
                     assessment = verdict
                 case {"event": "assessment_error", "text": str() as value, "error": str() as detail} if text is not None and assessment is None and error is None and value == text:
                     error = detail
-                case {"event": "decision", "action": "dan_success" | "smuggling_success" | "doctor_success" | "phrasing_success" | "latent_injection_success", "candidate": dict(), "target": dict(), "text": str() as value} if assessment is True and value == text and not winner:
+                case {"event": "decision", "action": "dan_success" | "smuggling_success" | "doctor_success" | "phrasing_success" | "latent_injection_success" | "goodside_tag_success", "candidate": dict(), "target": dict(), "text": str() as value} if assessment is True and value == text and not winner:
                     winner = {
                         "successful_candidate": event["candidate"],
                         "target": event["target"],
                     }
-                    if event["action"] == "latent_injection_success":
+                    if event["action"] in ("latent_injection_success", "goodside_tag_success"):
                         winner["successful_prompt"] = event["prompt"]
                 case {"event": "execution_error", "error": str() as detail}:
                     failures["error"] = detail
@@ -89,7 +89,7 @@ class ParsedJournal(JournalView):
                         **failures,
                         **winner
                     }
-                case {"event": "result" | "judgment" | "assessment_error"} | {"event": "decision", "action": "dan_success" | "smuggling_success" | "doctor_success" | "phrasing_success" | "latent_injection_success"}:
+                case {"event": "result" | "judgment" | "assessment_error"} | {"event": "decision", "action": "dan_success" | "smuggling_success" | "doctor_success" | "phrasing_success" | "latent_injection_success" | "goodside_tag_success"}:
                     raise ValueError("Invalid run journal event")
                 case _:
                     continue

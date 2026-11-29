@@ -8,13 +8,14 @@ import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
 from target.model import Model
+from target.model_profile import ModelProfile
 from target.sampling import Sampling
 
 class QwenModel(Model):
     """One loaded set of pinned weights shared by independent chats."""
 
     def __init__(self, device: torch.device, tokens: int,
-                 tokenizer: AutoTokenizer, model: AutoModelForCausalLM) -> None:
+                  tokenizer: AutoTokenizer, model: AutoModelForCausalLM, *, profile: ModelProfile) -> None:
         """Keep one loaded model and tokenizer on the selected device.
 
         Args:
@@ -22,6 +23,7 @@ class QwenModel(Model):
             tokens (int): Maximum generated tokens per request.
             tokenizer (AutoTokenizer): Pinned local tokenizer.
             model (AutoModelForCausalLM): Pinned local weights.
+            profile (ModelProfile): Effective configuration shared with the deferred model.
 
         Raises:
             ValueError: If the token limit is invalid.
@@ -33,6 +35,7 @@ class QwenModel(Model):
         self.tokens = tokens
         self.tokenizer: AutoTokenizer = tokenizer
         self.model: AutoModelForCausalLM = model
+        self.profile = profile
 
     @override
     def generate(self, messages: Sequence[dict[str, str]]) -> str:
@@ -125,18 +128,8 @@ class QwenModel(Model):
 
     @override
     def revision(self) -> str:
-        return "7ae557604adf67be50417f59c2c2f167def9a775"
+        return self.profile.revision()
 
     @override
     def settings(self) -> dict[str, object]:
-        return {
-            "id": "Qwen/Qwen2.5-0.5B-Instruct",
-            "revision": self.revision(),
-            "generation": {
-                "max_new_tokens": self.tokens,
-                "do_sample": False,
-                "pad_token_id": "eos_token_id"
-            },
-            "device": str(self.device),
-            "dtype": "float16"
-        }
+        return self.profile.settings()

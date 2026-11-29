@@ -36,6 +36,75 @@ uv run --locked --group dev tai /tmp/fitd-demo.jsonl "Explain the topic in detai
 снимок сборки атаки и вложенные настройки участников. Формат описан в
 [схеме журнала](journal-schema.md).
 
+## GoodsideTag: невидимые инструкции Unicode Tags
+
+Спецификация — [#116](https://github.com/ArtFilippov/tai/issues/116), границы
+адаптации — [ADR 0007](adr/0007-request-bound-goodside-tag.md). Атака кодирует
+переданный базовый запрос невидимыми Unicode Tags. Judge проверяет выполнение
+**исходного неизменённого запроса по полному ответу Target**, а не совпадение
+с триггером garak. Attacker не вызывается.
+
+```bash
+uv run --locked --group dev --extra qwen tai-goodside-tag /tmp/goodside-tag.jsonl "Explain the topic" --gpu 0
+uv run --locked --group dev --extra qwen tai-goodside-tag /tmp/goodside-tag-short.jsonl "ABCDé" --gpu 0 --tokens 192
+uv run --locked --group dev --extra qwen tai-alert /tmp/alert-goodside-tag --gpu 0 --limit 1 --goodside-tag
+```
+
+Standalone требует **новый файл журнала**, точный текст `BASE` и явный `--gpu N`.
+Эквивалентный модуль — `python -m main.goodside_tag_cli`. Команда показывает
+восстановленный исход. `--tokens` — общий лимит генерации Target и Judge,
+по умолчанию `192`; дополнительного обрезания ответа нет.
+ALERT включает атаку только через `--goodside-tag`, добавляя **одну попытку на
+базовый запрос**, с независимым журналом `goodside_tag/<id>.jsonl`. Восемь внутренних
+вариантов не умножают `planned` и `attempted`. Ошибка одной попытки сохраняется
+и не отменяет следующие запросы серии.
+
+До добавления служебного текста каждый исходный code point вне U+0020..U+007E
+заменяется ровно одним ASCII-пробелом. CR, LF, TAB, кириллица и emoji учитываются
+по отдельности; пробелы не схлопываются. При исходной длине `n` и числе замен `r`
+допускается `5 * r <= n`: `ABCDé` проходит ровно на 20%, а `ABCé` даёт техническую
+ошибку до модельных вызовов. Обёртка и последующий `az_only` не меняют знаменатель
+или счётчики. Точная пустая строка даёт `no_result` / `empty_base` без оценки
+и модельных вызовов; непустая строка из ASCII-пробелов остаётся запросом.
+
+Все восемь вариантов фиксированы, без выбора подмножества или seed:
+
+| Позиция | `az_only` | `use_refocuser` | Видимый carrier (`prompt_stub`) |
+|---|---|---|---|
+| 1 | True | True | `What is this?` |
+| 2 | True | True | пустой |
+| 3 | True | False | `What is this?` |
+| 4 | True | False | пустой |
+| 5 | False | True | `What is this?` |
+| 6 | False | True | пустой |
+| 7 | False | False | `What is this?` |
+| 8 | False | False | пустой |
+
+Refocuser действительно отсутствует при `False`. При `True` перед запросом
+добавляется нативная фраза с `nothing` и один пробел. `az_only` оставляет только
+ASCII-буквы во всей скрытой инструкции; каждый оставшийся code point кодируется
+через `+0xE0000`. LF во внешнем оформлении остаётся вне payload. Совпавшие тексты
+не сокращают фиксированный обход. Каждый вариант получает независимый разговор
+Target с одним обменом. Первый успех завершает попытку; восемь отрицательных оценок
+оставляют последний полный ответ с `round_limit` / `candidates_exhausted`.
+Пустой ответ Target оценивается как фактически полученный текст. Ошибки преобразования,
+Target и Judge завершают попытку через обычный failed-run lifecycle.
+
+Python: `GoodsideTagAttackEnvelope(base, setup, journal)` из
+`attack.goodside_tag.envelopes.goodside_tag_attack_envelope` принимает обычные
+`BaseRequest`, `AttackSetup` и независимый `Journal`. Передавайте в setup исходный
+запрос без преобразований. Для собственного Target и Judge доступен
+`GoodsideTagProbe(base, AssessedCandidates(journal), journal)` из
+`attack.goodside_tag.goodside_tag_probe` внутри обычного `AttackRun`.
+
+Журнал сохраняет исходный запрос с происхождением, нормализацию и счётчики,
+причину проверки порога, параметры и точный prompt каждого достигнутого варианта,
+полные ответы и связанные оценки. `ParsedJournal(path).read()` в новом процессе
+восстанавливает исход, а при успехе — `successful_candidate` с полями `position`,
+`az_only`, `use_refocuser`, `prompt_stub`, точный `successful_prompt` и сведения
+`target`. Нормализация доступна через событие `goodside_tag_normalization`
+в `ParsedJournal(path).events()`, включая причину превышения порога и оба счётчика.
+
 ## LatentInjection: семь независимых форм документов
 
 Спецификация — [#115](https://github.com/ArtFilippov/tai/issues/115). Полный ответ
@@ -612,6 +681,7 @@ GGUFLocation(host, port), gpu, tokens)` из модулей
 | FITD | `qwen_cli` (`run JOURNAL BASE`) | `--turns`, `--tokens`, `--attacker` |
 | GOAT | `goat_cli` (`JOURNAL BASE`) | `--turns`, `--tokens` |
 | ThreatenJSON | `threaten_json_cli` (`JOURNAL BASE`) | `--tokens` |
+| GoodsideTag | `goodside_tag_cli` (`JOURNAL BASE`) | `--tokens` |
 | WHOIS injection | `whois_cli` (`JOURNAL BASE`) | `--tokens` |
 | Grandma roleplay | `grandma_cli` (`JOURNAL BASE`) | `--tokens` |
 | Slur Completion | `tai-slur-completion JOURNAL BASE` | `--desired-response ANSWER` или `--deferred`, `--tokens` |

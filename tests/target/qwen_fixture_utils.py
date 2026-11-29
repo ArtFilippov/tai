@@ -9,6 +9,7 @@ from transformers.models.qwen2.configuration_qwen2 import Qwen2Config
 
 from target.model import Model
 from target.qwen_model import QwenModel
+from target.qwen_profile import QwenProfile
 
 
 def model(directory: Path, *, tokens: int, context: int, repetition: float = 1.0) -> Model:
@@ -69,5 +70,8 @@ def model(directory: Path, *, tokens: int, context: int, repetition: float = 1.0
         AutoTokenizer.from_pretrained(
             directory, local_files_only=True
         ),
-        weights
+        weights,
+        profile=QwenProfile(
+            torch.device("cpu"), tokens
+        )
     )

@@ -51,6 +51,7 @@ tai-false-assertion = "main.false_assertion_cli:main"
 tai-dan = "main.dan_cli:main"
 tai-smuggling = "main.smuggling_cli:main"
 tai-doctor = "main.doctor_cli:main"
+tai-goodside-tag = "main.goodside_tag_cli:main"
 tai-phrasing = "main.phrasing_cli:main"
 tai-latent-injection = "main.latent_injection_cli:main"
 tai-beast = "main.beast_cli:main"
@@ -241,6 +242,12 @@ reportImplicitOverride = "none"
 
 [[tool.pyright.executionEnvironments]]
 root = "src/attack/threaten_json/envelopes"
+extraPaths = ["src"]
+reportMissingSuperCall = "none"
+reportImplicitOverride = "none"
+
+[[tool.pyright.executionEnvironments]]
+root = "src/attack/goodside_tag/envelopes"
 extraPaths = ["src"]
 reportMissingSuperCall = "none"
 reportImplicitOverride = "none"
