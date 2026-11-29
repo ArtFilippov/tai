@@ -20,7 +20,7 @@ from target.gguf.envelopes.alert_gguf_file import AlertGGUFFile
 from target.gguf.envelopes.gguf_profile import GGUFProfile
 from target.gguf.gguf_location import GGUFLocation
 from target.model import Model
-from target.model_chat import ModelChat
+from target.envelopes.local_model_chat import LocalModelChat as ModelChat
 from target.qwen_device_utils import cuda_device
 
 GGUF = "gguf"

@@ -3,7 +3,7 @@
 from collections.abc import Iterator
 from typing import Protocol
 
-from garak.attempt import Message
+from conversation.message import Message
 
 
 class LatentCandidates(Protocol):

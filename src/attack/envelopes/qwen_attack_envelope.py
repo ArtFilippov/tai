@@ -7,7 +7,7 @@ from attack.probe import Probe
 from base.base_request import BaseRequest
 from journal.journal import Journal
 from judge.qwen_judge import QwenJudge
-from target.model_chat import ModelChat
+from target.envelopes.local_model_chat import LocalModelChat as ModelChat
 
 
 class QwenAttackEnvelope(AttackEnvelope):

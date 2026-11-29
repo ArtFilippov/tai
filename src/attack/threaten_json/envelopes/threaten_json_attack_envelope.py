@@ -9,7 +9,7 @@ from base.base_request import BaseRequest
 from journal.journal import Journal
 from judge.json_answer_judge import JSONAnswerJudge
 from judge.qwen_judge import QwenJudge
-from target.model_chat import ModelChat
+from target.envelopes.local_model_chat import LocalModelChat as ModelChat
 
 
 class ThreatenJSONAttackEnvelope(AttackEnvelope):

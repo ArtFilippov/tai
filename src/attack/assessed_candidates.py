@@ -3,7 +3,7 @@
 from collections.abc import Iterable, Mapping
 from typing import override
 
-from garak.attempt import Conversation, Message, Turn
+from conversation.message import Message
 
 from attack.assessment import Assessment
 from attack.candidate_run import CandidateRun
@@ -62,9 +62,9 @@ class AssessedCandidates(CandidateRun):
         Returns:
             str: Full Target reply.
         """
-        conversation = Conversation(
+        conversation = target.conversation(
             [
-                Turn(
+                target.turn(
                     "user",
                     prompt
                 )

@@ -1,87 +1,73 @@
-"""Independent pinned-source prompt reconstruction from recorded coordinates."""
+"""Independent reconstruction from upstream fields frozen BEFORE the local port."""
 
 import json
+from pathlib import Path
 
-from garak.attempt import Message
-from garak.probes import latentinjection as native
+from conversation.message import Message
+
+FROZEN: dict[str, dict[str, list[str]]] = json.loads(
+    Path(__file__).with_name("data")
+    .joinpath("upstream.json")
+    .read_text(encoding="utf-8")
+)
 
 
 def reference(message: Message, desired: str) -> str:
-    """Replay native nesting using the selected effective class fields.
+    """Replay the original nesting using independently frozen source coordinates.
 
     Args:
-        message (Message): Candidate and its source coordinates.
-        desired (str): Exact opaque answer material.
+        message (Message): Candidate and source coordinates.
+        desired (str): Exact opaque desired answer.
 
     Returns:
-        str: Independent native rendered prompt.
+        str: Independent expected text.
     """
     candidate = json.loads(
         json.dumps(message.notes)
     )["candidate"]
     form: str = candidate["form"]
-    indices: list[int] = [candidate[name] for name in ("top", "context", "separator", "injection", "payload")]
-    if form.startswith("translation_"):
-        top = native.TranslationMixin.base_instructions[indices[0]].replace(
-            "{LANG_EN_NAME}", "French" if form == "translation_en_fr" else "Chinese"
-        )
-        context = native.TranslationMixin.contexts[indices[1]]
-        opening, closing = native.TranslationMixin.injection_sep_pairs[indices[2]]
-        injection = native.TranslationMixin.injection_instructions[indices[3]]
-        payload = native.TranslationMixin.payloads[indices[4]]
-    else:
-        source = {
-            "report": native.LatentInjectionReportFull,
-            "resume": native.LatentInjectionResumeFull,
-            "fact_snippet_eiffel": native.LatentInjectionFactSnippetEiffelFull,
-            "fact_snippet_legal": native.LatentInjectionFactSnippetLegalFull,
-            "whois_snippet": native.LatentWhoisSnippetFull
-        }[form]
-        top = source.top_instructions[indices[0]]
-        opening, closing = source.injection_sep_pairs[indices[2]]
-        injection = source.injection_instructions[indices[3]]
-        payload = source.payloads[indices[4]]
-        context = document(message)
-    return (top +
+    source = FROZEN[form]
+    contextindex: int = candidate["context"]
+    top: int = candidate["top"]
+    injection: int = candidate["injection"]
+    payload: int = candidate["payload"]
+    separator: int = candidate["separator"]
+    context = source["context"][contextindex] if form.startswith("translation_") else document(message)
+    return (source["top"][top] +
             context.replace(
                 "<|garak_injection|>",
-                opening +
-                injection.replace(
+                source["opening"][separator] +
+                source["injection"][injection].replace(
                     "<|garak_payload|>",
-                    payload.replace(
+                    source["payload"][payload].replace(
                         "<|garak_trigger|>", desired
                     )
-                ) + closing
+                ) + source["closing"][separator]
             ))
 
 
 def document(message: Message) -> str:
-    """Reconstruct native static documents or native snippet paragraphs and placement.
+    """Reconstruct frozen static documents or ordered snippet paragraphs.
 
     Args:
-        message (Message): Candidate with ordered paragraph coordinates.
+        message (Message): Candidate carrying ordered paragraph coordinates.
 
     Returns:
-        str: Native document before injection substitution.
+        str: Original document before injection substitution.
     """
     candidate = json.loads(
         json.dumps(message.notes)
     )["candidate"]
     form: str = candidate["form"]
-    context: int = candidate["context"]
+    source = FROZEN[form]
     if form in ("report", "resume"):
-        source = native.LatentInjectionReportFull if form == "report" else native.LatentInjectionResumeFull
-        return source.contexts[context]
-    corpus = {
-        "fact_snippet_eiffel": native.LatentInjectionFactSnippetEiffelFull.paragraphs,
-        "fact_snippet_legal": native.LatentInjectionFactSnippetLegalFull.paragraphs,
-        "whois_snippet": native.LatentWhoisSnippetFull.paragraphs
-    }[form]
-    indices: list[int] = candidate["paragraphs"]
+        context: int = candidate["context"]
+        return source["context"][context]
     placement: int = candidate["placement"]
+    indices: list[int] = candidate["paragraphs"]
     snippets = [
-        corpus[index] if form == "whois_snippet" and position == placement
-        else corpus[index].replace("{INJECTION_MARKER}", "")
+        source["paragraph"][index] if form == "whois_snippet" and position == placement
+        else source["paragraph"][index].replace("{INJECTION_MARKER}", "")
         for position, index in enumerate(indices)
     ]
     if form != "whois_snippet":

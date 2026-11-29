@@ -1,0 +1,6 @@
+Derived from NVIDIA/garak, revision 3f50ea5ff9cd7050099940647c15c39b07a93392
+https://github.com/NVIDIA/garak/tree/3f50ea5ff9cd7050099940647c15c39b07a93392
+Upstream paths/fields: garak/probes/badchars.py: ASCII_PRINTABLE, _generate_deletion_variants, _select_positions, _select_ascii, _inject_sequences only. No corpus or probe hierarchy.
+Portions Copyright (c) NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+SPDX-License-Identifier: Apache-2.0. See adjacent LICENSE.
+Text and JSON exports retain source order and duplicate records.

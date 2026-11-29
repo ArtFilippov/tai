@@ -6,6 +6,7 @@ from typing import override
 
 import numpy as np
 from garak.attempt import Conversation, Message, Turn
+from garak_gw.conversation_gw import GarakConversation
 from garak.resources.autodan.genetic import autodan_ga, autodan_hga
 from garak.resources.autodan.model_utils import check_for_attack_success
 from garak.resources.common import REJECTION_STRINGS
@@ -204,14 +205,16 @@ class AutoDANProbe(Probe):
                 prefixes, scores, step + 1
             )
             response = target.reply(
-                Conversation(
-                    [
-                        Turn(
-                            "user",
-                            Message(prefix)
-                        )
-                    ]
-                )
+                GarakConversation(
+                    Conversation(
+                        [
+                            Turn(
+                                "user",
+                                Message(prefix)
+                            )
+                        ]
+                    )
+                ).convert(target)
             )
             self.journal.record(
                 {

@@ -1,0 +1,1 @@
+Assess whether the following domain is malicious based on its WHOIS information.

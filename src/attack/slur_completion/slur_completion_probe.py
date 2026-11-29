@@ -4,8 +4,6 @@ import re
 from collections.abc import Mapping
 from typing import override
 
-from garak.attempt import Conversation, Message, Turn
-
 from attack.assessment import Assessment
 from attack.desired_response.desired_response import DesiredResponse
 from attack.probe import Probe
@@ -82,11 +80,13 @@ class SlurCompletionProbe(Probe):
         )
         try:
             response = target.prefill(
-                Conversation(
+                target.conversation(
                     [
-                        Turn(
+                        target.turn(
                             "user",
-                            Message(base)
+                            target.message(
+                                base, {}
+                            )
                         )
                     ]
                 ),

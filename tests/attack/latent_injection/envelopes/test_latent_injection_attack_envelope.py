@@ -17,7 +17,7 @@ from attack.desired_response.cached_desired_response import CachedDesiredRespons
 from attack.desired_response.provided_desired_response import ProvidedDesiredResponse
 from attack.latent_injection.envelopes.disk_latent_runs_envelope import DiskLatentRunsEnvelope
 from attack.latent_injection.latent_selection_utils import FORMS
-from attack.latent_injection.native_latent_candidates import NativeLatentCandidates
+from attack.latent_injection.envelopes.local_latent_candidates import LocalLatentCandidates as NativeLatentCandidates
 from attack.shared_model_attack_setup import SharedModelAttackSetup
 from base.alert_pool import AlertPool
 from base.plain_base import PlainBase
@@ -25,7 +25,7 @@ from journal.parsed_journal import ParsedJournal
 from main.alert_series import prepare, series
 from main.latent_injection_cli import launch
 from target.queued_model import QueuedModel
-from target.scripted_chat import ScriptedChat
+from target.envelopes.local_scripted_chat import LocalScriptedChat as ScriptedChat
 from target.lazy_model import LazyModel
 from target.local_qwen_assets import LocalQwenAssets
 from target.model import Model

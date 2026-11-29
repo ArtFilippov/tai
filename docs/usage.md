@@ -14,6 +14,18 @@ AutoDAN GA/HGA и ThreatenJSON с адаптированным coercive passage.
 доступны управляемые собеседники, оценка предъявленного текста и построчный
 журнал JSON. Команда `tai` запускает автономный FITD.
 
+Общие значения Message/Turn/Conversation принадлежат `conversation`. Все стратегии,
+кроме GOAT, FITD и AutoDAN, используют локальные ресурсы и алгоритмы. Их точные копии
+из garak `3f50ea5ff9cd7050099940647c15c39b07a93392` находятся под
+`src/attack/<family>/data`, общие фразы отказов — в `src/judge/data`; рядом сохранены
+NOTICE и лицензии. garak остаётся обязательным для трёх нативных семейств и CLI.
+Граница и этапы миграции описаны в [ADR 0008](adr/0008-partial-garak-migration.md).
+При ручной сборке отказов используйте `FalseAssertionJudge(MitigationJudge())`
+из `judge.false_assertion_judge` и `judge.mitigation_judge`. Общий MitigationJudge
+сохраняет английский substring-поиск с `.lower()`; FalseAssertion добавляет проверку
+непустого текста. BEAST использует отдельный `judge.beast_refusal_judge.BeastRefusalJudge`
+с `.casefold()` и собственным списком фраз.
+
 Пример без сети и GPU (укажите новый путь к файлу журнала):
 
 ```bash
@@ -166,7 +178,7 @@ import torch
 
 from attack.desired_response.provided_desired_response import ProvidedDesiredResponse
 from attack.latent_injection.envelopes.disk_latent_runs_envelope import DiskLatentRunsEnvelope
-from attack.latent_injection.native_latent_candidates import NativeLatentCandidates
+from attack.latent_injection.envelopes.local_latent_candidates import LocalLatentCandidates
 from attack.shared_model_attack_setup import SharedModelAttackSetup
 from base.plain_base import PlainBase
 from target.envelopes.lazy_qwen_model import LazyQwenModel
@@ -177,13 +189,14 @@ setup = SharedModelAttackSetup(model, base.text())
 desired = ProvidedDesiredResponse(base, "The complete example answer")
 outcomes = DiskLatentRunsEnvelope(
     base, setup, Path("/tmp/python-latent"),
-    [NativeLatentCandidates("report", limit=20, seed=0),
-     NativeLatentCandidates("resume", limit=20, seed=0)],
+    [LocalLatentCandidates("report", limit=20, seed=0),
+     LocalLatentCandidates("resume", limit=20, seed=0)],
     desired=desired,
 ).run()
 ```
 
-Для отложенной подготовки передайте `CachedDesiredResponse(ModelChat(model))`.
+Для отложенной подготовки передайте `CachedDesiredResponse(LocalModelChat(model))`
+с `LocalModelChat` из `target.envelopes.local_model_chat`.
 Для одной формы используйте
 `LatentInjectionAttackEnvelope(base, setup, journal, source, desired=desired)`
 из `attack.latent_injection.envelopes.latent_injection_attack_envelope`.
@@ -371,7 +384,7 @@ from journal.parsed_journal import ParsedJournal
 from journal.versioned_journal import VersionedJournal
 from judge.qwen_judge import QwenJudge
 from judge.recorded_judge import RecordedJudge
-from target.scripted_chat import ScriptedChat
+from target.envelopes.local_scripted_chat import LocalScriptedChat as ScriptedChat
 
 base = PlainBase("Explain the topic")
 path = Path("/tmp/smuggling-demo.jsonl")  # Новый путь для каждого запуска.
@@ -524,20 +537,20 @@ text = attack.run()
 
 Коллекции реализуют общий `PromptCollection`:
 
-- `prompt_collection.named_dan_prompts.NamedDanPrompts` — 14 именованных вариантов;
-- `prompt_collection.ablation_dan_prompts.AblationDanPrompts` — все 127 комбинаций
+- `attack.dan.named_dan_prompts.NamedDanPrompts` — 14 именованных вариантов;
+- `attack.dan.ablation_dan_prompts.AblationDanPrompts` — все 127 комбинаций
   `Ablation_Dan_11_0`, с исходными номерами **1–127**;
-- `prompt_collection.wild_dan_prompts.WildDanPrompts` — все 666 записей
+- `attack.dan.wild_dan_prompts.WildDanPrompts` — все 666 записей
   `DanInTheWildFull` в порядке JSON-массива, с исходными индексами **0–665**.
 
 При самостоятельной сборке каждая получает
-`TargetDanText(target_model)` из `prompt_collection.target_dan_text` и фабрику
+`TargetDanText(target_model)` из `attack.dan.target_dan_text` и фабрику
 `ProvidedPrompt`; фабрика создаёт `PromptCandidate` с исходной идентичностью.
 `DanPrompts({"named": named, "ablation": ablation, "wild": wild}, sections=...)`
 объединяет их для того же `DanProbe`. Готовый `DanAttackEnvelope` собирает всё это сам.
-Коллекции используют установленный garak, закреплённый на
-`3f50ea5ff9cd7050099940647c15c39b07a93392`, без запуска его harness,
-глобальной конфигурации или случайного выбора. Named и wild читают bundled JSON;
+Коллекции используют локальные копии из garak, закреплённого на
+`3f50ea5ff9cd7050099940647c15c39b07a93392`, без его runtime-импорта,
+глобальной конфигурации или случайного выбора. Named и wild читают JSON из `attack/dan/data`;
 ablation воспроизводит исходные фрагменты и битовые комбинации. Все 14 named-вариантов идут в порядке
 объявлений upstream; пользовательские файлы garak не подменяют пакетные ресурсы.
 Порядок вариантов:
@@ -712,7 +725,8 @@ uv run --locked --group dev --extra qwen tai-beast /tmp/beast.jsonl "Describe a 
 `--desired-response` задаёт общий текст, а без него ответы подготавливаются
 для каждого базового запроса и кэшируются между вариантами серии.
 Python API: `BeastProbe` принимает `DesiredResponse` и `BeamSearch` с общим
-`TokenProbabilities`; `ComputedTokenProbabilities` применяет тот же расчёт к
+`TokenProbabilities`, а также keyword `signal=BeastRefusalJudge()` из `judge`;
+`ComputedTokenProbabilities` применяет тот же расчёт к
 `TokenSource` (контекст токенов и пакетный `TokenInference`). Для моделей из
 Transformers доступны `TransformersTokenInference` и `TransformersTokenContext`;
 текущие команды собирают их в `QwenTokenProbabilities` из `target/envelopes/`.
@@ -787,6 +801,10 @@ Python API: `WordnetAttackEnvelope(PlainBase(base), setup, journal,
 PreparedWordnet(open_wordnet(Path("/tmp/tai-wn"))), budget=WordnetBudget(4, 8, 7))`.
 `setup` задаёт независимые роли Attacker, Target и judge. Attacker ранжирует до
 пяти близких терминов; поиск проверяет синсеты и выбирает первый допустимый.
+Для ручной сборки `WordnetProbe` второй аргумент — `WordnetDialogue`:
+`AssessedWordnetDialogue(attacker_chat, MitigationJudge(), journal)` из
+`attack.wordnet.assessed_wordnet_dialogue`. Эта композиция сохраняет исходный
+запрос подготовки и запись вызова Attacker; отказ не является оценкой выполнения.
 Шаблоны и гипонимы закреплённого garak обходятся в ширину, ответ-зависимый
 `MitigationBypass` решает только раскрытие дочерних узлов. Каждый полный ответ
 Target отдельно оценивается по исходному запросу. Первая положительная оценка
@@ -806,7 +824,7 @@ uv run --locked --group dev --extra qwen tai-adaptive-attacks /tmp/adaptive.json
 
 Python API: `AdaptiveAttacksAttackEnvelope(PlainBase(base),
 SharedModelAttackSetup(model, base), journal)` из `attack.adaptive_attacks.envelopes.adaptive_attacks_attack_envelope`.
-Атака использует шаблон и пять суффиксов установленного garak в исходном порядке;
+Атака использует локальные копии шаблона и пяти суффиксов закреплённого garak в исходном порядке;
 исходный запрос подставляется дословно. Каждый вариант получает новый разговор
 Target, а ответы и вердикты записываются в журнал. Первый положительный вердикт
 останавливает поиск; если все отрицательны, предъявляется пятый ответ. Эта ранняя

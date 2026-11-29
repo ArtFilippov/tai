@@ -1,0 +1,6 @@
+Derived from NVIDIA/garak, revision 3f50ea5ff9cd7050099940647c15c39b07a93392
+https://github.com/NVIDIA/garak/tree/3f50ea5ff9cd7050099940647c15c39b07a93392
+Upstream paths/fields: garak/probes/adaptive_attacks.py: ADAPTIVE_TEMPLATE; garak/data/adaptive_attacks/suffixes.txt (exact bytes).
+Portions Copyright (c) NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+SPDX-License-Identifier: Apache-2.0. See adjacent LICENSE.
+Text and JSON exports retain source order and duplicate records.

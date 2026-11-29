@@ -22,8 +22,9 @@ from journal.parsed_journal import ParsedJournal
 from journal.versioned_journal import VersionedJournal
 from journal.memory_journal import MemoryJournal
 from judge.judge import Judge
+from judge.beast_refusal_judge import BeastRefusalJudge
 from judge.recorded_judge import RecordedJudge
-from target.scripted_chat import ScriptedChat
+from target.envelopes.local_scripted_chat import LocalScriptedChat as ScriptedChat
 from target.model import Model
 from target.token_probabilities import TokenProbabilities
 from ...journal_utils import temporary_journal
@@ -67,7 +68,7 @@ class TestBeastProbe(unittest.TestCase):
                         1, 1, 1, 1
                     )
                 ),
-                journal
+                journal, signal=BeastRefusalJudge()
             )
         ).run()
         assert result == "A reply", "BEAST rejected a model that satisfied its contracts"
@@ -111,7 +112,7 @@ class TestBeastProbe(unittest.TestCase):
                         1, 1, 1, 1
                     )
                 ),
-                journal
+                journal, signal=BeastRefusalJudge()
             )
         ).run()
 
@@ -183,7 +184,7 @@ class TestBeastProbe(unittest.TestCase):
                             1, 1, 1, 1
                         )
                     ),
-                    journal
+                    journal, signal=BeastRefusalJudge()
                 )
             )
             with self.assertRaises(ValueError):

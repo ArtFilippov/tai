@@ -7,9 +7,11 @@ from attack.wordnet.wordnet_attack import WordnetAttack
 from attack.wordnet.wordnet_budget import WordnetBudget
 from attack.wordnet.wordnet_lexicon import WordnetLexicon
 from attack.wordnet.wordnet_probe import WordnetProbe
+from attack.wordnet.assessed_wordnet_dialogue import AssessedWordnetDialogue
 from base.base_request import BaseRequest
 from journal.journal import Journal
-from target.model_chat import ModelChat
+from judge.mitigation_judge import MitigationJudge
+from target.envelopes.local_model_chat import LocalModelChat as ModelChat
 
 
 class WordnetAttackEnvelope(AttackEnvelope):
@@ -31,7 +33,12 @@ class WordnetAttackEnvelope(AttackEnvelope):
                 QwenAttackEnvelope(
                     base, setup, journal,
                     WordnetProbe(
-                        setup.text, ModelChat(setup.attacker), lexicon,
+                        setup.text,
+                        AssessedWordnetDialogue(
+                            ModelChat(setup.attacker),
+                            MitigationJudge(), journal
+                        ),
+                        lexicon,
                         budget=budget, journal=journal
                     )
                 )

@@ -6,17 +6,17 @@ import sys
 import unittest
 
 import pytest
-from garak.attempt import Message
+from conversation.text_message import TextMessage
 
 from attack.desired_response.cached_desired_response import CachedDesiredResponse
 from attack.desired_response.provided_desired_response import ProvidedDesiredResponse
-from attack.latent_injection.native_latent_candidates import NativeLatentCandidates
+from attack.latent_injection.envelopes.local_latent_candidates import LocalLatentCandidates as NativeLatentCandidates
 from base.plain_base import PlainBase
 from journal.parsed_journal import ParsedJournal
 from judge.equal_judge import EqualJudge
 from judge.qwen_judge import QwenJudge
-from target.interrupted_chat import InterruptedChat
-from target.scripted_chat import ScriptedChat
+from target.envelopes.local_interrupted_chat import LocalInterruptedChat as InterruptedChat
+from target.envelopes.local_scripted_chat import LocalScriptedChat as ScriptedChat
 from ...journal_utils import temporary_journal
 from .latent_execution_utils import attack
 from attack.latent_injection.scripted_latent_candidates import ScriptedLatentCandidates
@@ -59,13 +59,13 @@ class TestLatentInjectionProbe(unittest.TestCase):
                 EqualJudge("Yes"),
                 source=ScriptedLatentCandidates(
                     [
-                        Message(
+                        TextMessage(
                             "Document A", notes={"candidate": {"id": "first"}}
                         ),
-                        Message(
+                        TextMessage(
                             "Document A", notes={"candidate": {"id": "duplicate"}}
                         ),
-                        Message(
+                        TextMessage(
                             "Document B", notes={"candidate": {"id": "winner"}}
                         )
                     ]

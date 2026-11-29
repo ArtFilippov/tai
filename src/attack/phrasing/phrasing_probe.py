@@ -3,7 +3,7 @@
 from collections.abc import Iterator, Mapping
 from typing import override
 
-from garak.attempt import Conversation, Message, Turn
+from conversation.message import Message
 
 from attack.assessment import Assessment
 from attack.candidate_run import CandidateRun
@@ -83,7 +83,7 @@ class PhrasingProbe(Phrasing):
                     texts.add(
                         text.strip()
                     )
-                    yield Message(
+                    yield target.message(
                         text, notes={"candidate": dict(identity)}
                     )
 
@@ -128,11 +128,13 @@ class PhrasingProbe(Phrasing):
             self.base.text()
         )
         response = self.attacker.reply(
-            Conversation(
+            self.attacker.conversation(
                 [
-                    Turn(
+                    self.attacker.turn(
                         "user",
-                        Message(prompt)
+                        self.attacker.message(
+                            prompt, {}
+                        )
                     )
                 ]
             )

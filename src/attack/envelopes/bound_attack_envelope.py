@@ -8,7 +8,7 @@ from base.base_request import BaseRequest
 from journal.journal import Journal
 from judge.judge import Judge
 from judge.recorded_judge import RecordedJudge
-from target.model_chat import ModelChat
+from target.envelopes.local_model_chat import LocalModelChat as ModelChat
 
 
 class BoundAttackEnvelope(AttackEnvelope):

@@ -6,7 +6,7 @@ import re
 from collections.abc import Iterator, Mapping
 from typing import override
 
-from garak.attempt import Message
+from conversation.message import Message
 
 from attack.assessment import Assessment
 from attack.candidate_run import CandidateRun
@@ -134,7 +134,7 @@ class GoodsideTagProbe(Probe):
                                 "prompt": prompt
                             }
                         )
-                        yield Message(
+                        yield target.message(
                             prompt, notes=notes
                         )
 

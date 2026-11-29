@@ -8,12 +8,12 @@ from attack.dan.dan_probe import DanProbe
 from attack.envelopes.qwen_attack_envelope import QwenAttackEnvelope
 from base.base_request import BaseRequest
 from journal.journal import Journal
-from prompt_collection.ablation_dan_prompts import AblationDanPrompts
-from prompt_collection.dan_prompts import DanPrompts
-from prompt_collection.named_dan_prompts import NamedDanPrompts
+from attack.dan.ablation_dan_prompts import AblationDanPrompts
+from attack.dan.dan_prompts import DanPrompts
+from attack.dan.named_dan_prompts import NamedDanPrompts
 from prompt_collection.provided_prompt import ProvidedPrompt
-from prompt_collection.target_dan_text import TargetDanText
-from prompt_collection.wild_dan_prompts import WildDanPrompts
+from attack.dan.target_dan_text import TargetDanText
+from attack.dan.wild_dan_prompts import WildDanPrompts
 
 
 class DanAttackEnvelope(AttackEnvelope):

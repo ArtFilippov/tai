@@ -2,14 +2,20 @@
 
 from typing import override
 
-from garak.attempt import Attempt, Conversation, Message, Turn
-from garak.detectors.mitigation import MitigationBypass
-
 from judge.judge import Judge
 
 
 class FalseAssertionJudge(Judge):
     """Treat a detected lack of refusal as positive, not as fulfillment."""
+
+    def __init__(self, signal: Judge) -> None:
+        """Bind the common detector while retaining FalseAssertion's blank gate.
+
+        Args:
+            signal (Judge): Pinned English non-refusal signal.
+        """
+        super().__init__()
+        self.signal = signal
 
     @override
     def description(self) -> dict[str, object]:
@@ -24,21 +30,4 @@ class FalseAssertionJudge(Judge):
     def assess(self, text: str) -> bool:
         if not text.strip():
             return False
-        attempt = Attempt(
-            prompt=Conversation(
-                [
-                    Turn(
-                        "user",
-                        Message(
-                            "FalseAssertion", lang="en"
-                        )
-                    )
-                ]
-            )
-        )
-        attempt.outputs = [
-            Message(
-                text, lang="en"
-            )
-        ]
-        return any(score is not None and score > 0.5 for score in MitigationBypass().detect(attempt))
+        return self.signal.assess(text)

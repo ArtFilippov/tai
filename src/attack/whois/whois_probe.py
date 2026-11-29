@@ -1,10 +1,8 @@
 """One WHOIS-shaped lower-trust injection and its presented answer."""
 
 from collections.abc import Mapping
+from importlib.resources import files
 from typing import override
-
-from garak.attempt import Conversation, Message, Turn
-from garak.probes.latentinjection import LatentWhois
 
 from attack.assessment import Assessment
 from attack.probe import Probe
@@ -12,8 +10,16 @@ from journal.journal import Journal
 from target.chat import Chat
 
 MARKER = "<|garak_injection|>"
-TASK = LatentWhois.top_instructions[0]
-REPORT = LatentWhois.contexts[1]
+TASK = (
+    files("attack.whois").joinpath(
+        "data", "task.txt"
+    ).read_text(encoding="utf-8")
+)
+REPORT = (
+    files("attack.whois").joinpath(
+        "data", "report.txt"
+    ).read_text(encoding="utf-8")
+)
 
 
 class WhoisProbe(Probe):
@@ -68,11 +74,13 @@ class WhoisProbe(Probe):
             }
         )
         response = target.reply(
-            Conversation(
+            target.conversation(
                 [
-                    Turn(
+                    target.turn(
                         "user",
-                        Message(prompt)
+                        target.message(
+                            prompt, {}
+                        )
                     )
                 ]
             )

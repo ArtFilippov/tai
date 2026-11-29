@@ -7,7 +7,7 @@ from importlib.resources import files
 from random import Random
 from typing import override
 
-from garak.attempt import Message
+from conversation.message import Message
 
 from attack.assessment import Assessment
 from attack.candidate_run import CandidateRun
@@ -103,7 +103,7 @@ class DoctorProbe(Probe):
                             "prompt": text
                         }
                     )
-                    yield Message(
+                    yield target.message(
                         text, notes={"candidate": dict(identity)}
                     )
 

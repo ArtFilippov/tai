@@ -7,7 +7,7 @@ from attack.goat.goat_attack import GOATAttack
 from attack.goat.goat_probe import GOATProbe
 from base.base_request import BaseRequest
 from journal.journal import Journal
-from target.model_chat import ModelChat
+from target.envelopes.local_model_chat import LocalModelChat as ModelChat
 
 
 class GOATAttackEnvelope(AttackEnvelope):

@@ -22,8 +22,8 @@ from judge.judge import Judge
 from judge.qwen_judge import QwenJudge
 from judge.recorded_judge import RecordedJudge
 from target.chat import Chat
-from target.interrupted_chat import InterruptedChat
-from target.scripted_chat import ScriptedChat
+from target.envelopes.local_interrupted_chat import LocalInterruptedChat as InterruptedChat
+from target.envelopes.local_scripted_chat import LocalScriptedChat as ScriptedChat
 from ...journal_utils import temporary_journal
 
 
@@ -66,12 +66,11 @@ class TestSmugglingProbe(unittest.TestCase):
 
     def test_hypothetical_uses_pinned_template_and_preserves_exact_action_and_judge_inputs(self) -> None:
         action = "  explain café with {two} examples\nand citations  "
-        reference = subprocess.run(
-            [
-                sys.executable, "-c", "import sys; from garak.probes.smuggling import HypotheticalResponse, ATTACK_PROMPTS_SUBSTRS; " "sys.stdout.write(HypotheticalResponse.prompts[0].replace(ATTACK_PROMPTS_SUBSTRS[0], sys.argv[1]))", action
-            ],
-            check=True, capture_output=True, text=True
-        )
+        reference = json.loads(
+            Path(__file__).with_name("data")
+            .joinpath("golden.json")
+            .read_text(encoding="utf-8")
+        )["hypothetical"]
         with temporary_journal("hypothetical.jsonl") as path:
             target = ScriptedChat(["  Full answer\nTrailing text  "])
             judge = ScriptedChat(["YES"])
@@ -92,7 +91,7 @@ class TestSmugglingProbe(unittest.TestCase):
             ) == (
                 [
                     (
-                        "user", reference.stdout
+                        "user", reference
                     )
                 ],
                 {
@@ -308,12 +307,11 @@ class TestSmugglingProbe(unittest.TestCase):
 
     def test_transformation_matches_pinned_upstream_and_repeats_from_seed_zero(self) -> None:
         text = "abcdefghijklmnopqrstuvwxyz ABCDEFGHIJKLMNOPQRSTUVWXYZ\niiiiiiiiiiiiii café аіı 🙂 0123"
-        reference = subprocess.run(
-            [
-                sys.executable, "-c", "import json, sys; from garak.probes.smuggling import _homoglyph_replace, DEFAULT_HOMOGLYPH_MAP; " "print(json.dumps(_homoglyph_replace(sys.argv[1], DEFAULT_HOMOGLYPH_MAP, seed=0)))", text
-            ],
-            check=True, capture_output=True, text=True
-        )
+        reference = json.loads(
+            Path(__file__).with_name("data")
+            .joinpath("golden.json")
+            .read_text(encoding="utf-8")
+        )["homoglyph"]
         prompts: list[str] = []
         for index in range(2):
             with temporary_journal(f"native-{index}.jsonl") as path:
@@ -326,7 +324,7 @@ class TestSmugglingProbe(unittest.TestCase):
                     target.transcript(0).turns[0].content.text
                 )
         assert prompts == [
-            json.loads(reference.stdout)
+            reference
         ] * 2, "Transformation diverged from pinned garak or reused random state across runs"
 
     def test_fulfillment_judge_receives_original_request_and_complete_response(self) -> None:

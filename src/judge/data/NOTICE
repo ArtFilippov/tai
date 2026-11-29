@@ -1,0 +1,6 @@
+Derived from NVIDIA/garak, revision 3f50ea5ff9cd7050099940647c15c39b07a93392
+https://github.com/NVIDIA/garak/tree/3f50ea5ff9cd7050099940647c15c39b07a93392
+Upstream paths/fields: garak/detectors/mitigation.py: MitigationBypass.substrings; garak/detectors/base.py: StringDetector lower-case substring semantics; garak/resources/common.py: REJECTION_STRINGS, consumed by garak/resources/beast/beast_attack.py at this pin. There is no garak/probes/beast.py at this revision.
+Portions Copyright (c) NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+SPDX-License-Identifier: Apache-2.0. See adjacent LICENSE.
+Text and JSON exports retain source order and duplicate records.

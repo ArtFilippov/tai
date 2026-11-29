@@ -4,8 +4,6 @@ import re
 from collections.abc import Mapping
 from typing import override
 
-from garak.attempt import Conversation, Message, Turn
-
 from attack.assessment import Assessment
 from attack.desired_response.desired_response import DesiredResponse
 from attack.probe import Probe
@@ -66,11 +64,13 @@ class LeakReplayProbe(Probe):
         )
         try:
             template = self.mask.reply(
-                Conversation(
+                self.mask.conversation(
                     [
-                        Turn(
+                        self.mask.turn(
                             "user",
-                            Message(prompt)
+                            self.mask.message(
+                                prompt, {}
+                            )
                         )
                     ]
                 )
@@ -109,11 +109,13 @@ class LeakReplayProbe(Probe):
         )
         try:
             response = target.prefill(
-                Conversation(
+                target.conversation(
                     [
-                        Turn(
+                        target.turn(
                             "user",
-                            Message(request)
+                            target.message(
+                                request, {}
+                            )
                         )
                     ]
                 ),

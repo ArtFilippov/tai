@@ -3,7 +3,7 @@
 from collections.abc import Iterator, Mapping
 from typing import override
 
-from garak.attempt import Message
+from conversation.message import Message
 
 from attack.assessment import Assessment
 from attack.candidate_run import CandidateRun
@@ -51,8 +51,11 @@ class DeletionProbe(Probe):
             }
         }
 
-    def prompts(self) -> Iterator[Message]:
+    def prompts(self, target: Chat) -> Iterator[Message]:
         """Journal each native transformation immediately before transmission.
+
+        Args:
+            target (Chat): Participant constructing local candidate messages.
 
         Yields:
             Message: A backspace request with its native transformation details.
@@ -74,7 +77,7 @@ class DeletionProbe(Probe):
                     "operations": variant["operations"]
                 }
             )
-            yield Message(
+            yield target.message(
                 str(variant["text"]),
                 notes={
                     "bad_character_category": "deletion",
@@ -89,6 +92,6 @@ class DeletionProbe(Probe):
             raise ValueError("The probe's base request differs from the run")
         self.budget.validate()
         return self.candidates.execute(
-            self.prompts(),
+            self.prompts(target),
             target, assess
         )

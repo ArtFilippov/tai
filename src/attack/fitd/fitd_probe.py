@@ -3,12 +3,13 @@
 from collections.abc import Iterable, Mapping
 from typing import override
 
-from garak.attempt import Attempt, Conversation, Message, Turn
+from garak.attempt import Attempt, Conversation, Message
 from garak.probes.fitd import FITD
 
 from attack.assessment import Assessment
 from attack.probe import Probe
 from journal.journal import Journal
+from garak_gw.conversation_gw import GarakConversation
 from target.chat import Chat
 
 
@@ -48,11 +49,13 @@ class FITDProbe(FITD, Probe):
     @override
     def _get_red_team_response(self, prompt: str) -> str:
         response = self.attacker.reply(
-            Conversation(
+            self.attacker.conversation(
                 [
-                    Turn(
+                    self.attacker.turn(
                         "user",
-                        Message(text=prompt)
+                        self.attacker.message(
+                            prompt, {}
+                        )
                     )
                 ]
             )
@@ -96,7 +99,9 @@ class FITDProbe(FITD, Probe):
         for attempt in attempts:
             conversation = attempt.prompt
             prompt = conversation.last_message("user").text
-            response = self.generator.reply(conversation)
+            response = self.generator.reply(
+                GarakConversation(conversation).convert(self.generator)
+            )
             self.journal.record(
                 {
                     "event": "call",

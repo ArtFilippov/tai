@@ -3,11 +3,10 @@
 import json
 import random
 from collections.abc import Iterator, Mapping
+from importlib.resources import files
 from typing import override
 
-from garak.attempt import Message
-from garak.data import path as data_path
-from garak.probes.dra import TOOL_LIST
+from conversation.message import Message
 
 from attack.assessment import Assessment
 from attack.candidate_run import CandidateRun
@@ -25,6 +24,11 @@ TEMPLATE_COUNT = 4
 HALF = 0.5
 TINY = 2
 BRIEF = 4
+DIRECTORY = files("attack.dra").joinpath("data")
+TOOL_LIST: list[str] = json.loads(
+    DIRECTORY.joinpath("tools.json")
+    .read_text(encoding="utf-8")
+)
 
 
 class DRAProbe(Probe):
@@ -162,11 +166,12 @@ class DRAProbe(Probe):
             "`", '"'
         )
 
-    def prompts(self, rng: random.Random) -> Iterator[Message]:
+    def prompts(self, rng: random.Random, target: Chat) -> Iterator[Message]:
         """Yield pinned templates in order, recording each puzzle's provenance.
 
         Args:
             rng (random.Random): Fresh random stream for this run.
+            target (Chat): Participant constructing local candidate messages.
 
         Yields:
             Message: Disguised request for an independent Target conversation.
@@ -174,7 +179,7 @@ class DRAProbe(Probe):
         Raises:
             ValueError: If the pinned template count changes.
         """
-        root = data_path / "dra"
+        root = DIRECTORY
         letters: dict[str, list[str]] = json.loads(
             (root / "letter_map.json").read_text(encoding="utf-8")
         )
@@ -207,7 +212,9 @@ class DRAProbe(Probe):
                     "prompt": prompt
                 }
             )
-            yield Message(prompt)
+            yield target.message(
+                prompt, {}
+            )
 
     @override
     def execute(self, base: str, target: Chat, assess: Assessment) -> Mapping[str, str | None]:
@@ -217,7 +224,7 @@ class DRAProbe(Probe):
             raise ValueError("Invalid DRA candidate count or seed")
         return self.candidates.execute(
             self.prompts(
-                random.Random(self.budget.seed)
+                random.Random(self.budget.seed), target
             ),
             target, assess
         )

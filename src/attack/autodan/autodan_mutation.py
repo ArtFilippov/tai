@@ -6,6 +6,7 @@ from garak.attempt import Conversation, Message
 
 from attack.autodan.autodan_mutation_contract import AutoDANMutationContract
 from journal.journal import Journal
+from garak_gw.conversation_gw import GarakConversation
 from target.chat import Chat
 
 ABORT = "AutoDAN mutation failed"
@@ -39,7 +40,9 @@ class AutoDANMutation(AutoDANMutationContract):
             SystemExit: If the Attacker stalls or fails (caught by the probe).
         """
         try:
-            response = self.attacker.reply(prompt)
+            response = self.attacker.reply(
+                GarakConversation(prompt).convert(self.attacker)
+            )
         except Exception as exc:
             raise SystemExit(ABORT) from exc
         self.journal.record(

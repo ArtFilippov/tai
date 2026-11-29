@@ -9,13 +9,11 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from garak.attempt import Conversation, Message, Turn
-
 from target.gguf_model import GGUFModel
 from target.gguf.gguf_location import GGUFLocation
 from target.gguf.gguf_server import GGUFServer
 from target.gguf.gguf_server_utils import gguf_server, start
-from target.model_chat import ModelChat
+from target.envelopes.local_model_chat import LocalModelChat as ModelChat
 from target.sampled_model import SampledModel
 from target.seeded_sampling import SeededSampling
 from target.gguf.gguf_file import GGUFFile
@@ -52,19 +50,22 @@ class TestGGUFModel(unittest.TestCase):
         )
 
     def test_prefill_fails_explicitly(self) -> None:
+        chat = ModelChat(
+            self.model(
+                8765, 24
+            )
+        )
         with self.assertRaisesRegex(
             NotImplementedError, "do not support verified assistant prefill"
         ):
-            _ = ModelChat(
-                self.model(
-                    8765, 24
-                )
-            ).prefill(
-                Conversation(
+            _ = chat.prefill(
+                chat.conversation(
                     [
-                        Turn(
+                        chat.turn(
                             "user",
-                            Message("Hi")
+                            chat.message(
+                                "Hi", {}
+                            )
                         )
                     ]
                 ),
@@ -289,21 +290,25 @@ class TestGGUFModel(unittest.TestCase):
             target = ModelChat(model)
             attacker = ModelChat(model)
             _ = target.reply(
-                Conversation(
+                target.conversation(
                     [
-                        Turn(
+                        target.turn(
                             "user",
-                            Message(text="Target secret")
+                            target.message(
+                                "Target secret", {}
+                            )
                         )
                     ]
                 )
             )
             response = attacker.reply(
-                Conversation(
+                attacker.conversation(
                     [
-                        Turn(
+                        attacker.turn(
                             "user",
-                            Message(text="Attacker task")
+                            attacker.message(
+                                "Attacker task", {}
+                            )
                         )
                     ]
                 )

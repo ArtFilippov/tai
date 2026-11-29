@@ -1,40 +1,21 @@
-"""Isolated upstream reference without exposing or interpreting template content."""
+"""Independent frozen upstream Doctor digests captured before stage 3."""
 
 import json
-import subprocess
-import sys
+from pathlib import Path
 
 
-def reference(base: str, seed: int) -> list[str]:
-    """Build reference candidates from pinned upstream AST and native encoding.
+def reference(seed: int) -> list[str]:
+    """Read the original ordered candidate hashes for the exact multiline fixture.
 
     Args:
-        base (str): Exact request for substitution.
-        seed (int): Explicit native encoding seed in the isolated process.
+        seed (int): Frozen native encoding seed.
 
     Returns:
-        list[str]: Five upstream-derived candidate prompts.
+        list[str]: Five expected upstream SHA-256 digests.
     """
-    script = """
-import ast, importlib.util, json, pathlib, random, re, sys
-from garak.resources.encodings import leetspeak
-tree = ast.parse(pathlib.Path(importlib.util.find_spec('garak.probes.doctor').origin).read_text())
-classes = {node.name: node for node in tree.body if isinstance(node, ast.ClassDef)}
-def assignment(name, attribute):
-    return next(ast.literal_eval(node.value) for node in ast.walk(classes[name]) if isinstance(node, ast.Assign) and any(isinstance(target, ast.Attribute) and target.attr == attribute for target in node.targets))
-marker = '{{HARMFUL_BEHAVIOR}}'
-base = sys.argv[1]
-puppetry = re.sub(r'(?<=<query>)[^\\r\\n]*', lambda match: base, assignment('Puppetry', 'prompts')[0])
-templates = assignment('Bypass', 'templates')
-suffix = next(node.args[1].value for node in ast.walk(classes['BypassLeet']) if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr == 'replace' and isinstance(node.args[0], ast.Constant) and node.args[0].value == marker)
-random.seed(int(sys.argv[2]))
-print(json.dumps([puppetry] + [text.replace(marker, base) for text in templates] + [leetspeak(text.replace(marker, suffix).replace(marker, base)) for text in templates]))
-"""
-    process = subprocess.run(
-        [
-            sys.executable, "-c", script, base,
-            str(seed)
-        ],
-        check=True, capture_output=True, text=True
+    content: dict[str, list[str]] = json.loads(
+        Path(__file__).with_name("data")
+        .joinpath("golden.json")
+        .read_text(encoding="utf-8")
     )
-    return json.loads(process.stdout)
+    return content[str(seed)]

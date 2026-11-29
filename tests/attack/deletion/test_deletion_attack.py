@@ -24,7 +24,7 @@ from journal.versioned_journal import VersionedJournal
 from judge.equal_judge import EqualJudge
 from judge.recorded_judge import RecordedJudge
 from main.deletion_cli import launch
-from target.scripted_chat import ScriptedChat
+from target.envelopes.local_scripted_chat import LocalScriptedChat as ScriptedChat
 
 
 class TestDeletionAttack(unittest.TestCase):

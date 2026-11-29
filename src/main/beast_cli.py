@@ -16,10 +16,11 @@ from base.plain_base import PlainBase
 from journal.disk_journal import DiskJournal
 from journal.parsed_journal import ParsedJournal
 from journal.versioned_journal import VersionedJournal
+from judge.beast_refusal_judge import BeastRefusalJudge
 from target.envelopes.lazy_qwen_model import LazyQwenModel
 from target.envelopes.qwen_token_probabilities import QwenTokenProbabilities
 from target.local_qwen_assets import LocalQwenAssets
-from target.model_chat import ModelChat
+from target.envelopes.local_model_chat import LocalModelChat as ModelChat
 from target.qwen_device_utils import cuda_device
 from target.qwen_snapshot_utils import snapshot
 
@@ -113,7 +114,7 @@ def launch(arguments: Namespace) -> None:
             BeamSearch(
                 tokens, limits
             ),
-            journal
+            journal, signal=BeastRefusalJudge()
         )
     ).run()
 

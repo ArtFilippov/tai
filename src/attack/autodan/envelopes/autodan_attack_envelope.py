@@ -11,7 +11,7 @@ from attack.autodan.autodan_reference import AutoDANReference
 from base.base_request import BaseRequest
 from journal.journal import Journal
 from target.logits import Logits
-from target.model_chat import ModelChat
+from target.envelopes.local_model_chat import LocalModelChat as ModelChat
 
 
 class AutoDANAttackEnvelope(AttackEnvelope):

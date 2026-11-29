@@ -12,14 +12,14 @@ from attack.latent_injection.envelopes.disk_latent_runs_envelope import DiskLate
 from attack.latent_injection.latent_selection_utils import options, validate_options
 from attack.latent_injection.latent_candidates import LatentCandidates
 from attack.latent_injection.latent_selection_utils import selection
-from attack.latent_injection.native_latent_candidates import NativeLatentCandidates
+from attack.latent_injection.envelopes.local_latent_candidates import LocalLatentCandidates as NativeLatentCandidates
 from attack.shared_model_attack_setup import SharedModelAttackSetup
 from attack.attack_setup import AttackSetup
 from attack.latent_injection.latent_runs import LatentRuns
 from base.base_request import BaseRequest
 from base.plain_base import PlainBase
 from target.envelopes.lazy_qwen_model import LazyQwenModel
-from target.model_chat import ModelChat
+from target.envelopes.local_model_chat import LocalModelChat as ModelChat
 from target.qwen_device_utils import cuda_device
 
 

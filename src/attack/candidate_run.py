@@ -3,7 +3,7 @@
 from collections.abc import Iterable, Mapping
 from typing import Protocol
 
-from garak.attempt import Message
+from conversation.message import Message
 
 from attack.assessment import Assessment
 from target.chat import Chat

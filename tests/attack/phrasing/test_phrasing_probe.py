@@ -19,8 +19,8 @@ from journal.versioned_journal import VersionedJournal
 from judge.equal_judge import EqualJudge
 from judge.recorded_judge import RecordedJudge
 from judge.qwen_judge import QwenJudge
-from target.interrupted_chat import InterruptedChat
-from target.scripted_chat import ScriptedChat
+from target.envelopes.local_interrupted_chat import LocalInterruptedChat as InterruptedChat
+from target.envelopes.local_scripted_chat import LocalScriptedChat as ScriptedChat
 from ...journal_utils import temporary_journal
 from .phrasing_fixture_utils import attempt
 

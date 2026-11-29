@@ -4,16 +4,28 @@ import json
 import random
 import unittest
 from hashlib import sha256
+from pathlib import Path
 
 import pytest
 
 from attack.latent_injection.latent_selection_utils import FORMS, REVISION, selection
-from attack.latent_injection.native_latent_candidates import NativeLatentCandidates
+from attack.latent_injection.envelopes.local_latent_candidates import LocalLatentCandidates as NativeLatentCandidates
 from .latent_reference_utils import document, reference
 
 
 class TestNativeLatentCandidates(unittest.TestCase):
     """Protect the high candidate-source seam without executing models or probes."""
+
+    def test_complete_seeded_order_and_metadata_match_frozen_upstream(self) -> None:
+        expected = json.loads(
+            Path(__file__).with_name("data")
+            .joinpath("ordered.json")
+            .read_text(encoding="utf-8")
+        )
+        for seed in (0, 7, 41):
+            for form in FORMS:
+                rows = [[message.text, message.notes] for message in NativeLatentCandidates(form, limit=2000, seed=seed).prompts("Full answer")]
+                assert sha256(json.dumps(rows, ensure_ascii=False, sort_keys=True).encode()).hexdigest() == expected[str(seed)][form], "Complete candidate order, exact text or original coordinates diverged from the pre-port golden"
 
     def test_native_product_matches_effective_source_templates_and_full_answer(self) -> None:
         desired = "  Réponse 中文\r\n'quoted' \\1\n  "

@@ -9,7 +9,7 @@ from journal.memory_journal import MemoryJournal
 from judge.equal_judge import EqualJudge
 from judge.recorded_judge import RecordedJudge
 from target.continuing_chat import ContinuingChat
-from target.scripted_chat import ScriptedChat
+from target.envelopes.local_scripted_chat import LocalScriptedChat as ScriptedChat
 
 
 class TestMemoryJournal(unittest.TestCase):

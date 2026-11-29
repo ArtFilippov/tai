@@ -3,7 +3,7 @@
 from collections.abc import Iterator
 from typing import override
 
-from garak.attempt import Message
+from conversation.message import Message
 
 from attack.latent_injection.latent_candidates import LatentCandidates
 

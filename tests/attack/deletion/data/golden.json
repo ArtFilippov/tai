@@ -1,0 +1,42 @@
+[
+  {
+    "base": "é猫",
+    "budget": 2,
+    "positions": 3,
+    "ascii": 2,
+    "count": 18,
+    "sha256": "f9a7940a0d21ee4a6837493df91725e6e8c204342a1ab36adea9008a1e61483b"
+  },
+  {
+    "base": "",
+    "budget": 2,
+    "positions": 0,
+    "ascii": 1,
+    "count": 1,
+    "sha256": "ff758ce064253c0d97426d012b1dc87b27a80251598e31afbe93cc26f7ac8c1c"
+  },
+  {
+    "base": "abcdefghi",
+    "budget": 2,
+    "positions": 4,
+    "ascii": 3,
+    "count": 66,
+    "sha256": "af22c20bf746b00d1d85a139a605264ba96c26351ac7a2ad00bb49008596e86b"
+  },
+  {
+    "base": "abc",
+    "budget": 1,
+    "positions": 1,
+    "ascii": 0,
+    "count": 95,
+    "sha256": "f9635dc2b4e98319efe75a71238f6d968a51eeacc505bd0137c1d1fe092eed44"
+  },
+  {
+    "base": "x",
+    "budget": 3,
+    "positions": 24,
+    "ascii": 95,
+    "count": 9215,
+    "sha256": "833eafcd174da175a65c842a35c2cb3f355c93c1f11fddaf04f10f14aa38c75e"
+  }
+]

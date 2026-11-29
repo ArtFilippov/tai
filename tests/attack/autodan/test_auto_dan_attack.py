@@ -24,7 +24,7 @@ from judge.equal_judge import EqualJudge
 from judge.recorded_judge import RecordedJudge
 from main.autodan_cli import bounds, launch
 from target.logits import Logits
-from target.scripted_chat import ScriptedChat
+from target.envelopes.local_scripted_chat import LocalScriptedChat as ScriptedChat
 from target.scripted_model import ScriptedModel
 from ...journal_utils import temporary_journal
 from ...target import test_logits

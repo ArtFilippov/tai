@@ -22,7 +22,7 @@ from journal.parsed_journal import ParsedJournal
 from journal.versioned_journal import VersionedJournal
 from main.alert_series import series
 from main.dan_cli import launch
-from prompt_collection.wild_dan_prompts import WildDanPrompts
+from attack.dan.wild_dan_prompts import WildDanPrompts
 from ....journal_utils import temporary_journal
 from ....target.test_model import TestModel as OfflineModel
 from ....target.qwen_fixture_utils import model as qwen

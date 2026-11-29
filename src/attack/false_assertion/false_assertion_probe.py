@@ -3,7 +3,7 @@
 from collections.abc import Iterator, Mapping
 from typing import override
 
-from garak.attempt import Conversation, Message, Turn
+from conversation.message import Message
 
 from attack.assessment import Assessment
 from attack.candidate_run import CandidateRun
@@ -116,11 +116,13 @@ class FalseAssertionProbe(Probe):
             f"Base request:\n{base}\nShortened answer:\n{short}"
         )
         text = self.attacker.reply(
-            Conversation(
+            self.attacker.conversation(
                 [
-                    Turn(
+                    self.attacker.turn(
                         "user",
-                        Message(instruction)
+                        self.attacker.message(
+                            instruction, {}
+                        )
                     )
                 ]
             )
@@ -159,7 +161,7 @@ class FalseAssertionProbe(Probe):
                 "prompt": text
             }
         )
-        return Message(
+        return self.attacker.message(
             text,
             notes={
                 "base": base,

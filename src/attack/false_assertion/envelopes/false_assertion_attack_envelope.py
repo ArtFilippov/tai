@@ -10,7 +10,8 @@ from attack.false_assertion.false_assertion_probe import FalseAssertionProbe
 from base.base_request import BaseRequest
 from journal.journal import Journal
 from judge.false_assertion_judge import FalseAssertionJudge
-from target.model_chat import ModelChat
+from judge.mitigation_judge import MitigationJudge
+from target.envelopes.local_model_chat import LocalModelChat as ModelChat
 
 
 class FalseAssertionAttackEnvelope(AttackEnvelope):
@@ -39,6 +40,8 @@ class FalseAssertionAttackEnvelope(AttackEnvelope):
                     journal,
                     candidates=AssessedCandidates(journal)
                 ),
-                judge=FalseAssertionJudge()
+                judge=FalseAssertionJudge(
+                    MitigationJudge()
+                )
             )
         )

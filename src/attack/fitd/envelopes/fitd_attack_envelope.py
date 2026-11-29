@@ -7,7 +7,7 @@ from attack.envelopes.qwen_attack_envelope import QwenAttackEnvelope
 from base.base_request import BaseRequest
 from journal.journal import Journal
 from target.continuing_chat import ContinuingChat
-from target.model_chat import ModelChat
+from target.envelopes.local_model_chat import LocalModelChat as ModelChat
 
 
 class FITDAttackEnvelope(AttackEnvelope):

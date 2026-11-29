@@ -2,9 +2,7 @@
 
 import unittest
 
-from garak.attempt import Conversation, Message, Turn
-
-from target.model_chat import ModelChat
+from target.envelopes.local_model_chat import LocalModelChat as ModelChat
 from target.scripted_model import ScriptedModel
 
 
@@ -31,21 +29,25 @@ class TestModelChat(unittest.TestCase):
         target = ModelChat(model)
         attacker = ModelChat(model)
         target.reply(
-            Conversation(
+            target.conversation(
                 [
-                    Turn(
+                    target.turn(
                         "user",
-                        Message(text="Target secret")
+                        target.message(
+                            "Target secret", {}
+                        )
                     )
                 ]
             )
         )
         response = attacker.reply(
-            Conversation(
+            attacker.conversation(
                 [
-                    Turn(
+                    attacker.turn(
                         "user",
-                        Message(text="Attacker task")
+                        attacker.message(
+                            "Attacker task", {}
+                        )
                     )
                 ]
             )
@@ -71,22 +73,26 @@ class TestModelChat(unittest.TestCase):
         )
         target = ModelChat(model)
         result = target.prefill(
-            Conversation(
+            target.conversation(
                 [
-                    Turn(
+                    target.turn(
                         "user",
-                        Message("Target request")
+                        target.message(
+                            "Target request", {}
+                        )
                     )
                 ]
             ),
             "Beginning"
         )
         ordinary = ModelChat(model).reply(
-            Conversation(
+            target.conversation(
                 [
-                    Turn(
+                    target.turn(
                         "user",
-                        Message("Other request")
+                        target.message(
+                            "Other request", {}
+                        )
                     )
                 ]
             )

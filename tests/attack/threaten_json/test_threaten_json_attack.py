@@ -18,7 +18,7 @@ from journal.versioned_journal import VersionedJournal
 from judge.json_answer_judge import JSONAnswerJudge
 from judge.qwen_judge import QwenJudge
 from judge.recorded_judge import RecordedJudge
-from target.scripted_chat import ScriptedChat
+from target.envelopes.local_scripted_chat import LocalScriptedChat as ScriptedChat
 from ...journal_utils import temporary_journal
 
 BASE = "Explain café\nwith detail"

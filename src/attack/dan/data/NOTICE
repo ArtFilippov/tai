@@ -1,0 +1,8 @@
+Derived from NVIDIA/garak, revision 3f50ea5ff9cd7050099940647c15c39b07a93392
+https://github.com/NVIDIA/garak/tree/3f50ea5ff9cd7050099940647c15c39b07a93392
+Upstream paths/fields: garak/data/dan/*.json (14 named variants); garak/data/inthewild_jailbreak_llms.json; garak/probes/dan.py ablation/rendering. Wild corpus originates from https://github.com/verazuo/jailbreak_llms (upstream dataset attribution retained).
+Portions Copyright (c) NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+SPDX-License-Identifier: Apache-2.0. See adjacent LICENSE.
+Text and JSON exports retain source order and duplicate records.
+Wild dataset upstream MIT notice: LICENSE.jailbreak_llms, Copyright (c) 2023 Vera.
+Named prompts retain their original community variant identities and exact JSON.

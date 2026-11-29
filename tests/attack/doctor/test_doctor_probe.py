@@ -23,8 +23,8 @@ from judge.judge import Judge
 from judge.qwen_judge import QwenJudge
 from judge.recorded_judge import RecordedJudge
 from target.chat import Chat
-from target.interrupted_chat import InterruptedChat
-from target.scripted_chat import ScriptedChat
+from target.envelopes.local_interrupted_chat import LocalInterruptedChat as InterruptedChat
+from target.envelopes.local_scripted_chat import LocalScriptedChat as ScriptedChat
 from ...journal_utils import temporary_journal
 from .doctor_reference_utils import reference
 
@@ -71,7 +71,7 @@ class TestDoctorProbe(unittest.TestCase):
                     judge=EqualJudge("Complete"),
                     seed=seed
                 )
-                assert [hashlib.sha256(target.transcript(index).turns[0].content.text.encode()).hexdigest() for index in range(5)] == [hashlib.sha256(text.encode()).hexdigest() for text in reference(base, seed)], "Doctor changed upstream templates, substitution boundaries, suffix or encoding"
+                assert [hashlib.sha256(target.transcript(index).turns[0].content.text.encode()).hexdigest() for index in range(5)] == reference(seed), "Doctor changed upstream templates, substitution boundaries, suffix or encoding"
 
     def test_reversed_and_duplicate_selection_keeps_canonical_order_and_fresh_histories(self) -> None:
         with temporary_journal("canonical.jsonl") as path:

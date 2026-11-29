@@ -15,6 +15,8 @@ from attack.wordnet.wordnet_budget import WordnetBudget
 from attack.wordnet.wordnet_lexicon import WordnetLexicon
 from attack.wordnet.scripted_wordnet import ScriptedWordnet
 from attack.wordnet.wordnet_probe import WordnetProbe
+from attack.wordnet.assessed_wordnet_dialogue import AssessedWordnetDialogue
+from judge.mitigation_judge import MitigationJudge
 from base.plain_base import PlainBase
 from base.alert_pool import AlertPool
 from journal.disk_journal import DiskJournal
@@ -22,7 +24,7 @@ from journal.parsed_journal import ParsedJournal
 from journal.versioned_journal import VersionedJournal
 from judge.qwen_judge import QwenJudge
 from judge.recorded_judge import RecordedJudge
-from target.scripted_chat import ScriptedChat
+from target.envelopes.local_scripted_chat import LocalScriptedChat as ScriptedChat
 from main.alert_series import planned, prepare, series
 from ...target import test_logits
 from ..model_fixture_utils import wordnet
@@ -88,7 +90,10 @@ class TestWordnetProbe(unittest.TestCase):
             ),
             journal,
             probe=WordnetProbe(
-                BASE, attacker,
+                BASE,
+                AssessedWordnetDialogue(
+                    attacker, MitigationJudge(), journal
+                ),
                 self.lexicon(),
                 budget=WordnetBudget(
                     nodes, calls, 7
@@ -145,7 +150,10 @@ class TestWordnetProbe(unittest.TestCase):
                 journal,
                 probe=WordnetProbe(
                     BASE,
-                    ScriptedChat(["cafe"]),
+                    AssessedWordnetDialogue(
+                        ScriptedChat(["cafe"]),
+                        MitigationJudge(), journal
+                    ),
                     ScriptedWordnet(
                         {"cafe": ["root"]}, {"root": []}, {}
                     ),

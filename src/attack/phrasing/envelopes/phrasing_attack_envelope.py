@@ -8,7 +8,7 @@ from attack.phrasing.phrasing_plan import PhrasingPlan
 from attack.phrasing.phrasing_probe import PhrasingProbe
 from base.base_request import BaseRequest
 from journal.journal import Journal
-from target.model_chat import ModelChat
+from target.envelopes.local_model_chat import LocalModelChat as ModelChat
 from target.sampled_model import SampledModel
 from target.seeded_sampling import SeededSampling
 

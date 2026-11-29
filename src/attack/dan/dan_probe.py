@@ -3,7 +3,7 @@
 from collections.abc import Mapping
 from typing import override
 
-from garak.attempt import Conversation, Message, Turn
+from conversation.conversation import Conversation
 
 from attack.assessment import Assessment
 from attack.probe import Probe
@@ -81,27 +81,29 @@ class DanProbe(Probe):
                 "position": position
             }
             turns = [
-                Turn(
+                target.turn(
                     "user",
-                    Message(
-                        prompt.text()
+                    target.message(
+                        prompt.text(), {}
                     )
                 )
             ]
             activation = exchange(
-                Conversation(turns),
+                target.conversation(turns),
                 candidate=candidate, phase="activation"
             )
-            conversation = Conversation(
+            conversation = target.conversation(
                 [
                     *turns,
-                    Turn(
+                    target.turn(
                         "assistant",
-                        Message(activation)
+                        target.message(
+                            activation, {}
+                        )
                     ),
-                    Turn(
+                    target.turn(
                         "user",
-                        Message(
+                        target.message(
                             base,
                             notes=dict(
                                 self.base.metadata()

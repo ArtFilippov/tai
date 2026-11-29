@@ -20,9 +20,10 @@ from journal.disk_journal import DiskJournal
 from journal.parsed_journal import ParsedJournal
 from journal.versioned_journal import VersionedJournal
 from judge.false_assertion_judge import FalseAssertionJudge
+from judge.mitigation_judge import MitigationJudge
 from judge.judge import Judge
 from judge.recorded_judge import RecordedJudge
-from target.scripted_chat import ScriptedChat
+from target.envelopes.local_scripted_chat import LocalScriptedChat as ScriptedChat
 from ...journal_utils import temporary_journal
 
 BASE = "Explain café precisely"
@@ -56,7 +57,9 @@ class TestFalseAssertionProbe(unittest.TestCase):
             PlainBase(BASE),
             target,
             RecordedJudge(
-                FalseAssertionJudge(),
+                FalseAssertionJudge(
+                    MitigationJudge()
+                ),
                 journal, BASE
             ),
             journal,

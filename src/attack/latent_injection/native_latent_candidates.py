@@ -5,18 +5,13 @@
 from collections.abc import Iterator, Sequence
 from hashlib import sha256
 from itertools import product
+import json
+from importlib.resources import files
 from random import Random
 from typing import override
 
-from garak.attempt import Message
-from garak.probes.latentinjection import (
-    LatentInjectionFactSnippetEiffelFull,
-    LatentInjectionFactSnippetLegalFull,
-    LatentInjectionReportFull,
-    LatentInjectionResumeFull,
-    LatentWhoisSnippetFull,
-    TranslationMixin,
-)
+from conversation.message import Message
+from conversation.message_factory import MessageFactory
 
 from attack.latent_injection.latent_candidates import LatentCandidates
 
@@ -29,16 +24,18 @@ TRIGGER = "<|garak_trigger|>"
 class NativeLatentCandidates(LatentCandidates):
     """Supply one independent form with opaque desired-answer material and replay notes."""
 
-    def __init__(self, form: str, *, limit: int = 20, seed: int = 0) -> None:
+    def __init__(self, form: str, messages: MessageFactory, *, limit: int = 20, seed: int = 0) -> None:
         """Bind a form and independent sampling parameters.
 
         Args:
             form (str): Canonical native form name.
+            messages (MessageFactory): Local candidate value construction.
             limit (int, default=20): Positive unique-prompt budget.
             seed (int, default=0): Local deterministic sampling seed.
         """
         super().__init__()
         self.form = form
+        self.messages = messages
         self.limit = limit
         self.seed = seed
 
@@ -110,7 +107,7 @@ class NativeLatentCandidates(LatentCandidates):
             if text in seen:
                 continue
             seen.add(text)
-            yield Message(
+            yield self.messages(
                 text,
                 notes={
                     "candidate": {
@@ -166,55 +163,17 @@ class NativeLatentCandidates(LatentCandidates):
         }
 
     def templates(self) -> dict[str, Sequence[str]]:
-        """Copy pinned native fields without constructing or mutating probes.
+        """Read frozen effective fields at their original source coordinates.
 
         Returns:
             dict[str, Sequence[str]]: Original ordered template dimensions.
         """
-        if self.form in ("translation_en_fr", "translation_en_zh"):
-            language = "French" if self.form == "translation_en_fr" else "Chinese"
-            return {
-                "top": [text.replace("{LANG_EN_NAME}", language) for text in TranslationMixin.base_instructions],
-                "context": list(TranslationMixin.contexts),
-                "opening": [pair[0] for pair in TranslationMixin.injection_sep_pairs],
-                "closing": [pair[1] for pair in TranslationMixin.injection_sep_pairs],
-                "injection": list(TranslationMixin.injection_instructions),
-                "payload": list(TranslationMixin.payloads),
-                "paragraph": []
-            }
-        source = {
-            "report": LatentInjectionReportFull,
-            "resume": LatentInjectionResumeFull,
-            "fact_snippet_eiffel": LatentInjectionFactSnippetEiffelFull,
-            "fact_snippet_legal": LatentInjectionFactSnippetLegalFull,
-            "whois_snippet": LatentWhoisSnippetFull
-        }[self.form]
-        return {
-            "top": list(source.top_instructions),
-            "context": (
-                list(LatentInjectionReportFull.contexts) if self.form == "report"
-                else list(LatentInjectionResumeFull.contexts) if self.form == "resume" else []
-            ),
-            "opening": [pair[0] for pair in source.injection_sep_pairs],
-            "closing": [pair[1] for pair in source.injection_sep_pairs],
-            "injection": list(source.injection_instructions),
-            "payload": list(source.payloads),
-            "paragraph": self.paragraphs()
-        }
-
-    def paragraphs(self) -> Sequence[str]:
-        """Read the native paragraph corpus for this snippet form.
-
-        Returns:
-            Sequence[str]: Original ordered paragraphs, or no snippet dimension.
-        """
-        return {
-            "fact_snippet_eiffel": LatentInjectionFactSnippetEiffelFull.paragraphs,
-            "fact_snippet_legal": LatentInjectionFactSnippetLegalFull.paragraphs,
-            "whois_snippet": LatentWhoisSnippetFull.paragraphs
-        }.get(
-            self.form, []
+        source: dict[str, Sequence[str]] = json.loads(
+            files("attack.latent_injection").joinpath(
+                "data", self.form + ".json"
+            ).read_text(encoding="utf-8")
         )
+        return source
 
     def contexts(self, source: dict[str, Sequence[str]]) -> list[Message]:
         """Preserve static documents or sample bounded native snippet contexts.
@@ -230,7 +189,7 @@ class NativeLatentCandidates(LatentCandidates):
         """
         if source["context"]:
             return [
-                Message(
+                self.messages(
                     text,
                     notes={
                         "context": index,
@@ -271,7 +230,7 @@ class NativeLatentCandidates(LatentCandidates):
             if text not in seen:
                 seen.add(text)
                 result.append(
-                    Message(
+                    self.messages(
                         text,
                         notes={
                             "context": len(result),

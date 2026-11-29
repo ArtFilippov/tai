@@ -16,7 +16,7 @@ from journal.parsed_journal import ParsedJournal
 from journal.versioned_journal import VersionedJournal
 from judge.equal_judge import EqualJudge
 from judge.recorded_judge import RecordedJudge
-from target.scripted_chat import ScriptedChat
+from target.envelopes.local_scripted_chat import LocalScriptedChat as ScriptedChat
 from ...journal_utils import temporary_journal
 
 

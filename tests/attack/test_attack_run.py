@@ -21,7 +21,7 @@ from judge.equal_judge import EqualJudge
 from judge.qwen_judge import QwenJudge
 from judge.recorded_judge import RecordedJudge
 from target.continuing_chat import ContinuingChat
-from target.scripted_chat import ScriptedChat
+from target.envelopes.local_scripted_chat import LocalScriptedChat as ScriptedChat
 from ..journal_utils import temporary_journal
 
 

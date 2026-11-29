@@ -3,7 +3,9 @@
 from dataclasses import dataclass
 from typing import override
 
-from garak.attempt import Conversation, Message, Turn
+from conversation.conversation import Conversation
+from conversation.message import Message
+from conversation.turn import Turn
 
 from target.chat import Chat
 
@@ -31,6 +33,22 @@ class ContinuingChat(Chat):
         self.turns = []
 
     @override
+    def message(self, text: str, notes: dict[str, object]) -> Message:
+        return self.chat.message(
+            text, notes
+        )
+
+    @override
+    def turn(self, role: str, message: Message) -> Turn:
+        return self.chat.turn(
+            role, message
+        )
+
+    @override
+    def conversation(self, turns: list[Turn]) -> Conversation:
+        return self.chat.conversation(turns)
+
+    @override
     def description(self) -> dict[str, object]:
         return {
             "type": "continuing_chat",
@@ -41,14 +59,16 @@ class ContinuingChat(Chat):
     def reply(self, conversation: Conversation) -> str:
         self.turns.extend(conversation.turns)
         response = self.chat.reply(
-            Conversation(
+            self.conversation(
                 list(self.turns)
             )
         )
         self.turns.append(
-            Turn(
+            self.turn(
                 "assistant",
-                Message(text=response)
+                self.message(
+                    response, {}
+                )
             )
         )
         return response
@@ -57,15 +77,17 @@ class ContinuingChat(Chat):
     def prefill(self, conversation: Conversation, prefix: str) -> str:
         self.turns.extend(conversation.turns)
         response = self.chat.prefill(
-            Conversation(
+            self.conversation(
                 list(self.turns)
             ),
             prefix
         )
         self.turns.append(
-            Turn(
+            self.turn(
                 "assistant",
-                Message(text=response)
+                self.message(
+                    response, {}
+                )
             )
         )
         return response

@@ -2,13 +2,24 @@
 
 from typing import Protocol
 
-from garak.attempt import Conversation
+from conversation.conversation import Conversation
+from conversation.message import Message
+from conversation.turn import Turn
 
 
 class Chat(Protocol):
     """A conversational participant that answers the supplied history."""
 
     def description(self) -> dict[str, object]:
+        ...
+
+    def message(self, text: str, notes: dict[str, object]) -> Message:
+        ...
+
+    def turn(self, role: str, message: Message) -> Turn:
+        ...
+
+    def conversation(self, turns: list[Turn]) -> Conversation:
         ...
 
     def reply(self, conversation: Conversation) -> str:

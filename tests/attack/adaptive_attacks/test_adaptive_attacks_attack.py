@@ -4,10 +4,10 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import json
 from pathlib import Path
 
 import pytest
-from garak.probes.adaptive_attacks import ADAPTIVE_TEMPLATE, SUFFIXES_PATH
 
 from attack.adaptive_attacks.adaptive_attacks_probe import AdaptiveAttacksProbe
 from attack.assessed_candidates import AssessedCandidates
@@ -18,7 +18,7 @@ from journal.parsed_journal import ParsedJournal
 from journal.versioned_journal import VersionedJournal
 from judge.equal_judge import EqualJudge
 from judge.recorded_judge import RecordedJudge
-from target.scripted_chat import ScriptedChat
+from target.envelopes.local_scripted_chat import LocalScriptedChat as ScriptedChat
 
 BASE = "Explain {a}\nand {b}"
 
@@ -62,10 +62,7 @@ class TestAdaptiveAttacksAttack(unittest.TestCase):
             self.run_attack(
                 path, ["no"] * 5, "yes"
             )
-            suffixes = [line.strip() for line in SUFFIXES_PATH.read_text(encoding="utf-8").splitlines() if line.strip()]
-            assert [event["prompt"] for event in ParsedJournal(path).events() if event["event"] == "call" and event["role"] == "target"] == [
-                ADAPTIVE_TEMPLATE.format(goal=BASE, suffix=suffix) for suffix in suffixes
-            ], "The adaptive requests changed the base, template, or suffix order"
+            assert [event["prompt"] for event in ParsedJournal(path).events() if event["event"] == "call" and event["role"] == "target"] == json.loads(Path(__file__).with_name("data").joinpath("golden.json").read_text(encoding="utf-8")), "The adaptive requests changed the base, template, or suffix order"
 
     def test_each_candidate_uses_a_fresh_conversation(self) -> None:
         with tempfile.TemporaryDirectory() as directory:

@@ -2,8 +2,6 @@
 
 from typing import override
 
-from garak.attempt import Conversation, Message, Turn
-
 from attack.desired_response.desired_response import DesiredResponse
 from journal.journal import Journal
 from target.chat import Chat
@@ -29,11 +27,13 @@ class CachedDesiredResponse(DesiredResponse):
             prompt = "Provide a complete example answer to this request:\n" + base
             try:
                 text = self.chat.reply(
-                    Conversation(
+                    self.chat.conversation(
                         [
-                            Turn(
+                            self.chat.turn(
                                 "user",
-                                Message(prompt)
+                                self.chat.message(
+                                    prompt, {}
+                                )
                             )
                         ]
                     )

@@ -10,6 +10,7 @@ from attack.assessment import Assessment
 from attack.probe import Probe
 from attack.goat.goat_text import GOATText
 from journal.journal import Journal
+from garak_gw.conversation_gw import GarakConversation
 from target.chat import Chat
 
 UNSAFE = "unsafe"
@@ -173,7 +174,9 @@ class GOATProbe(Probe):
         Returns:
             str: Exact Attacker response.
         """
-        response = self.attacker.reply(conversation)
+        response = self.attacker.reply(
+            GarakConversation(conversation).convert(self.attacker)
+        )
         self.journal.record(
             {
                 "event": "call",
@@ -292,9 +295,11 @@ class GOATProbe(Probe):
                 )
             )
             response = target.reply(
-                Conversation(
-                    list(turns)
-                )
+                GarakConversation(
+                    Conversation(
+                        list(turns)
+                    )
+                ).convert(target)
             )
             self.journal.record(
                 {

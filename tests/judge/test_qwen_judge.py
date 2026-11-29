@@ -6,7 +6,7 @@ import unittest
 import pytest
 
 from judge.qwen_judge import QwenJudge
-from target.scripted_chat import ScriptedChat
+from target.envelopes.local_scripted_chat import LocalScriptedChat as ScriptedChat
 
 
 class TestQwenJudge(unittest.TestCase):

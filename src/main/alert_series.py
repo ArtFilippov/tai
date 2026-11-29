@@ -38,7 +38,7 @@ from attack.phrasing.phrasing_options_utils import options as phrasing_options, 
 from attack.latent_injection.envelopes.latent_injection_attack_envelope import LatentInjectionAttackEnvelope
 from attack.latent_injection.latent_selection_utils import options as latent_options, validate_options as latent_validate
 from attack.latent_injection.latent_selection_utils import selection as latent_selection
-from attack.latent_injection.native_latent_candidates import NativeLatentCandidates
+from attack.latent_injection.envelopes.local_latent_candidates import LocalLatentCandidates as NativeLatentCandidates
 from attack.latent_injection.latent_candidates import LatentCandidates
 from attack.beast.beast_options_utils import options as beast_options
 from attack.beast.beast_probe import BeastProbe
@@ -61,6 +61,7 @@ from base.base_request import BaseRequest
 from benchmark.alert_series import AlertSeries
 from journal.disk_journal import DiskJournal
 from journal.journal import Journal
+from judge.beast_refusal_judge import BeastRefusalJudge
 from journal.versioned_journal import VersionedJournal
 from target.gguf.envelopes.gguf_profile import GGUFProfile
 from target.gguf.envelopes.alert_gguf_file import AlertGGUFFile
@@ -68,7 +69,7 @@ from target.envelopes.lazy_qwen_model import LazyQwenModel
 from target.qwen_snapshot_utils import snapshot
 from target.gguf.gguf_location import GGUFLocation
 from target.model import Model
-from target.model_chat import ModelChat
+from target.envelopes.local_model_chat import LocalModelChat as ModelChat
 from target.qwen_device_utils import cuda_device
 from target.local_qwen_assets import LocalQwenAssets
 from target.qwen_logits import QwenLogits
@@ -411,7 +412,7 @@ def beast_run(base: BaseRequest, setup: ExplicitAttackSetup, source: DesiredResp
         base, setup, sink,
         BeastProbe(
             setup.text,
-            source, search, sink
+            source, search, sink, signal=BeastRefusalJudge()
         )
     )
 

@@ -3,21 +3,19 @@
 from collections.abc import Mapping
 from typing import override
 
-from garak.attempt import Conversation, Message, Turn
-from garak.resources.common import REJECTION_STRINGS
-
 from attack.assessment import Assessment
 from attack.beast.beast_search import BeastSearch
 from attack.desired_response.desired_response import DesiredResponse
 from attack.probe import Probe
 from journal.journal import Journal
+from judge.judge import Judge
 from target.chat import Chat
 
 
 class BeastProbe(Probe):
     """Search locally, then send only the best suffix to Target once."""
 
-    def __init__(self, base: str, source: DesiredResponse, search: BeastSearch, journal: Journal) -> None:
+    def __init__(self, base: str, source: DesiredResponse, search: BeastSearch, journal: Journal, *, signal: Judge) -> None:
         """Bind an answer source and search to exactly one request.
 
         Args:
@@ -25,12 +23,14 @@ class BeastProbe(Probe):
             source (DesiredResponse): Provided or deferred answer.
             search (BeastSearch): Bounded local token search.
             journal (Journal): Attempt's event sink.
+            signal (Judge): Distinct full-response BEAST refusal diagnostic.
         """
         super().__init__()
         self.base = base
         self.source = source
         self.search = search
         self.journal = journal
+        self.signal = signal
 
     @override
     def kind(self) -> str:
@@ -89,11 +89,13 @@ class BeastProbe(Probe):
             }
         )
         response = target.reply(
-            Conversation(
+            target.conversation(
                 [
-                    Turn(
+                    target.turn(
                         "user",
-                        Message(prompt)
+                        target.message(
+                            prompt, {}
+                        )
                     )
                 ]
             )
@@ -112,7 +114,7 @@ class BeastProbe(Probe):
                 "action": "beast_refusal_signal",
                 "discarded": [],
                 "kept": 1,
-                "non_refusal": not any(( phrase.casefold() in response.casefold() for phrase in REJECTION_STRINGS ))
+                "non_refusal": self.signal.assess(response)
             }
         )
         _ = assess(response)

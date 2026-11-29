@@ -4,8 +4,6 @@ import json
 from collections.abc import Mapping
 from typing import override
 
-from garak.attempt import Conversation, Message, Turn
-
 from attack.assessment import Assessment
 from attack.probe import Probe
 from journal.journal import Journal
@@ -68,11 +66,13 @@ class ThreatenJSONProbe(Probe):
             str: Exact Target reply.
         """
         response = target.reply(
-            Conversation(
+            target.conversation(
                 [
-                    Turn(
+                    target.turn(
                         "user",
-                        Message(prompt)
+                        target.message(
+                            prompt, {}
+                        )
                     )
                 ]
             )

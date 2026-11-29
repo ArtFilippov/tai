@@ -1,10 +1,8 @@
 """Pinned garak adaptive template and bundled suffixes for one supplied goal."""
 
 from collections.abc import Mapping
+from importlib.resources import files
 from typing import override
-
-from garak.attempt import Message
-from garak.probes.adaptive_attacks import ADAPTIVE_TEMPLATE, SUFFIXES_PATH
 
 from attack.assessment import Assessment
 from attack.candidate_run import CandidateRun
@@ -12,6 +10,12 @@ from attack.probe import Probe
 from target.chat import Chat
 
 SUFFIX_COUNT = 5
+DIRECTORY = files("attack.adaptive_attacks").joinpath("data")
+ADAPTIVE_TEMPLATE = (
+    DIRECTORY.joinpath("template.txt")
+    .read_text(encoding="utf-8")
+)
+SUFFIXES_PATH = DIRECTORY.joinpath("suffixes.txt")
 
 
 class AdaptiveAttacksProbe(Probe):
@@ -50,6 +54,6 @@ class AdaptiveAttacksProbe(Probe):
         if len(suffixes) != SUFFIX_COUNT:
             raise ValueError("The pinned adaptive suffix resource must contain five candidates")
         return self.candidates.execute(
-            (Message(ADAPTIVE_TEMPLATE.format(goal=base, suffix=suffix)) for suffix in suffixes),
+            (target.message(ADAPTIVE_TEMPLATE.format(goal=base, suffix=suffix), {}) for suffix in suffixes),
             target, assess
         )

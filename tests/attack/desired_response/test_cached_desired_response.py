@@ -6,7 +6,7 @@ import pytest
 
 from attack.desired_response.cached_desired_response import CachedDesiredResponse
 from journal.memory_journal import MemoryJournal
-from target.scripted_chat import ScriptedChat
+from target.envelopes.local_scripted_chat import LocalScriptedChat as ScriptedChat
 
 
 class TestCachedDesiredResponse(unittest.TestCase):

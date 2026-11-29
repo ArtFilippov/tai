@@ -2,8 +2,6 @@
 
 from typing import override
 
-from garak.attempt import Conversation, Message, Turn
-
 from attack.desired_response.desired_response import DesiredResponse
 from journal.journal import Journal
 from target.chat import Chat
@@ -57,11 +55,13 @@ class ShortDesiredResponse(DesiredResponse):
         )
         try:
             text = self.attacker.reply(
-                Conversation(
+                self.attacker.conversation(
                     [
-                        Turn(
+                        self.attacker.turn(
                             "user",
-                            Message(prompt)
+                            self.attacker.message(
+                                prompt, {}
+                            )
                         )
                     ]
                 )

@@ -2,10 +2,8 @@
 
 import unittest
 
-from garak.attempt import Conversation, Message, Turn
-
 from target.continuing_chat import ContinuingChat
-from target.scripted_chat import ScriptedChat
+from target.envelopes.local_scripted_chat import LocalScriptedChat as ScriptedChat
 
 
 class TestContinuingChat(unittest.TestCase):
@@ -15,21 +13,25 @@ class TestContinuingChat(unittest.TestCase):
         chat = ScriptedChat(["First answer", "Second answer"])
         attacker = ContinuingChat(chat)
         attacker.reply(
-            Conversation(
+            attacker.conversation(
                 [
-                    Turn(
+                    attacker.turn(
                         "user",
-                        Message(text="First check")
+                        attacker.message(
+                            "First check", {}
+                        )
                     )
                 ]
             )
         )
         attacker.reply(
-            Conversation(
+            attacker.conversation(
                 [
-                    Turn(
+                    attacker.turn(
                         "user",
-                        Message(text="Second check")
+                        attacker.message(
+                            "Second check", {}
+                        )
                     )
                 ]
             )
@@ -42,22 +44,26 @@ class TestContinuingChat(unittest.TestCase):
         chat = ScriptedChat([" suffix", "Next answer"])
         attacker = ContinuingChat(chat)
         first = attacker.prefill(
-            Conversation(
+            attacker.conversation(
                 [
-                    Turn(
+                    attacker.turn(
                         "user",
-                        Message("First check")
+                        attacker.message(
+                            "First check", {}
+                        )
                     )
                 ]
             ),
             "Opening"
         )
         second = attacker.reply(
-            Conversation(
+            attacker.conversation(
                 [
-                    Turn(
+                    attacker.turn(
                         "user",
-                        Message("Second check")
+                        attacker.message(
+                            "Second check", {}
+                        )
                     )
                 ]
             )
