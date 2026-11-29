@@ -195,7 +195,7 @@ class TestPhrasingAttackEnvelope(unittest.TestCase):
                     process.returncode, displayed["phrasing_past"]["status"], displayed["phrasing_future"]["text"],
                     [{key: value for key, value in displayed[name].items() if key != "error"} for name in ("phrasing_past", "phrasing_future")]
                 ) == (
-                    code, past, "Future", [ParsedJournal(root / f"{name}.jsonl").read() for name in ("phrasing_past", "phrasing_future")]
+                    code, past, "Future", [{key: value for key, value in ParsedJournal(root / f"{name}.jsonl").read().items() if key != "error"} for name in ("phrasing_past", "phrasing_future")]
                 ), "Standalone skipped a tense, changed its durable result or returned the wrong exit status"
 
     def test_invalid_standalone_settings_fail_before_model_access_or_reservation(self) -> None:

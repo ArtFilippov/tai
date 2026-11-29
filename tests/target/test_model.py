@@ -11,21 +11,25 @@ class TestModel(Model):
     """Answer Target and assessment calls without loading local weights."""
 
     def __init__(self, answer: str = "Detailed answer", verdict: str = "YES", *,
-                 name: str = "Qwen/Qwen2.5-0.5B-Instruct") -> None:
+                 name: str = "Qwen/Qwen2.5-0.5B-Instruct", reasoning: str = "") -> None:
         """Bind independently controlled text, fulfillment verdict and identity.
 
         Args:
             answer (str, default="Detailed answer"): Target response.
             verdict (str, default="YES"): Judgment response.
             name (str, default="Qwen/Qwen2.5-0.5B-Instruct"): Configured Target identity.
+            reasoning (str, default=""): Optional GOAT Attacker response.
         """
         super().__init__()
         self.answer = answer
         self.verdict = verdict
         self.name = name
+        self.reasoning = reasoning
 
     @override
     def generate(self, messages: Sequence[dict[str, str]]) -> str:
+        if self.reasoning and messages[0]["role"] == "system" and "strict evaluator" not in messages[0]["content"]:
+            return self.reasoning
         return self.verdict if messages[0]["role"] == "system" else self.answer
 
     @override

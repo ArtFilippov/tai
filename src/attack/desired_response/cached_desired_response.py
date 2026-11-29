@@ -24,6 +24,7 @@ class CachedDesiredResponse(DesiredResponse):
 
     @override
     def response(self, base: str, journal: Journal) -> str:
+        reused = base in self.cache
         if base not in self.cache:
             prompt = "Provide a complete example answer to this request:\n" + base
             try:
@@ -50,6 +51,18 @@ class CachedDesiredResponse(DesiredResponse):
             if not text.strip():
                 raise ValueError("Desired response preparation was empty")
             self.cache[base] = text
+        journal.record(
+            {
+                "event": "decision",
+                "action": "desired_response_resolution",
+                "discarded": [],
+                "kept": 1,
+                "base": base,
+                "source": self.description(),
+                "reused": reused,
+                "text": self.cache[base]
+            }
+        )
         return self.cache[base]
 
     @override

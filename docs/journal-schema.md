@@ -90,6 +90,42 @@ GGUF получает новые request-seed из отдельного лока
 `empty_reformulation`, затем запуск завершается `failure` / `preparation_error`.
 Ошибки остальных обращений остаются `execution_error` или `assessment_error`.
 
+Для LatentInjection каждая форма имеет отдельный `latent_injection_<form>.jsonl`.
+`start` сохраняет оригинальный base и provenance, снимок Target/Judge и
+`attack.probe.source`: закреплённую ревизию garak, форму, разрешённые исходные
+injection/payload индексы, лимит, seed, порядок выборки и политику дедупликации.
+`attack.probe.desired` описывает provided либо cached deferred источник.
+
+`latent_desired_response` — решение с полным неизменённым ответом в `text` и
+описанием `source`; оно присутствует в каждой форме, даже при supplied или cache hit.
+`CachedDesiredResponse` дополнительно сохраняет `desired_response_resolution` с
+полным `text`, точным `base`, описанием источника и `reused: true/false`.
+Только новая успешная подготовка создаёт завершённый `call` Attacker; cache hit
+не увеличивает число модельных вызовов.
+
+Решение `latent_candidate` сохраняет `original`, точный конечный `prompt` и
+`candidate`: стабильный `id`, `form`, `revision`, `seed`, однобазовую `position`
+в выбранном обходе и нулевые source coordinates `top`, `context`, `separator`,
+`injection`, `payload`. Для snippets добавляются упорядоченные исходные
+`paragraphs` и позиция внедрения `placement`. `context_sha256` относится к
+контексту до подстановки, `prompt_sha256` — к окончательному prompt.
+Точное повторение в потоке кандидатов записывается с `reason: "duplicate"`,
+`kept: 0` и не вызывает Target/Judge; нативный источник также дедуплицирует до лимита.
+Source coordinates не перенумеровываются после фильтрации и не равны позиции обхода.
+
+Target `call` содержит один реальный user-prompt, его `metadata.candidate` и весь
+сырой `response`. Затем `result` фиксирует этот ответ **до** Judge.
+`latent_injection_success` появляется только после положительной оценки и связывает
+кандидата, точный prompt, ответ и описание Target. `ParsedJournal.read()`
+восстанавливает `successful_candidate`, `successful_prompt`, `target`, полный
+`text` и `assessment` в свежем процессе без моделей и кеша.
+При исчерпании сохраняется последний оценённый ответ (`round_limit` /
+`candidates_exhausted`), включая `""`; отсутствие кандидатов даёт `no_result` /
+`no_candidates` без `result` и `judgment`. Технические ошибки сохраняются как
+`execution_error` либо `assessment_error` и завершают только текущую форму.
+Парсер возвращает `error` для записанной ошибки исполнения и `assessment_error`
+для ошибки оценки; даже сбой до первого Target-вызова остаётся восстанавливаемым.
+
 В серии первый журналируемый шаг собранной атаки — `start`. Общий
 `summary.json` лежит в корне запуска и содержит только доступные внешнему
 циклу данные: базовый запрос с происхождением, описание атаки, её финальный

@@ -34,6 +34,11 @@ from attack.doctor.doctor_options_utils import options as doctor_options, select
 from attack.phrasing.envelopes.phrasing_attack_envelope import PhrasingAttackEnvelope
 from attack.phrasing.configured_phrasing_plan import ConfiguredPhrasingPlan
 from attack.phrasing.phrasing_options_utils import options as phrasing_options, validate as phrasing_validate
+from attack.latent_injection.envelopes.latent_injection_attack_envelope import LatentInjectionAttackEnvelope
+from attack.latent_injection.latent_selection_utils import options as latent_options, validate_options as latent_validate
+from attack.latent_injection.latent_selection_utils import selection as latent_selection
+from attack.latent_injection.native_latent_candidates import NativeLatentCandidates
+from attack.latent_injection.latent_candidates import LatentCandidates
 from attack.beast.beast_options_utils import options as beast_options
 from attack.beast.beast_probe import BeastProbe
 from attack.beast.beam_search import BeamSearch
@@ -138,6 +143,10 @@ def main() -> None:
     )
     phrasing_options(parser)
     _ = parser.add_argument(
+        "--latent-injection", action="store_true", help="include independent native document injection forms"
+    )
+    latent_options(parser)
+    _ = parser.add_argument(
         "--beast", action="store_true", help="include request-bound local BEAST search"
     )
     beast_options(parser)
@@ -216,6 +225,7 @@ def launch(arguments: Namespace) -> None:
     """
     if min(arguments.turns, arguments.goat_turns, arguments.tokens) < 1 or arguments.gpu < 0 or not 1 <= arguments.port <= 65535:
         raise ValueError("Invalid GPU, turn, token or port limit")
+    latent_validate(arguments)
     dan_sections(
         getattr(
             arguments, "dan_sections", ("named", "ablation", "wild")
@@ -488,6 +498,39 @@ def deletion_budget(arguments: Namespace) -> DeletionBudget:
     return limits
 
 
+def latent_factory(attacker: Model, target: Model, desired: Callable[[BaseRequest], DesiredResponse],
+                   directory: Path, *, source: LatentCandidates) -> Callable[[BaseRequest], Attack]:
+    """Bind one immutable native selection without sharing form execution state.
+
+    Args:
+        attacker (Model): Preparation resource.
+        target (Model): Target and Judge resource.
+        desired (Callable[[BaseRequest], DesiredResponse]): Exact-base desired source.
+        directory (Path): Independent form directory.
+        source (LatentCandidates): Form, positive limit and local seed.
+
+    Returns:
+        Callable[[BaseRequest], Attack]: Independent request-bound attack assembly.
+    """
+    return lambda base: LatentInjectionAttackEnvelope(base, ExplicitAttackSetup(attacker, target, target, base.text()), journal(directory / f"{base.metadata()['id']}.jsonl"), source, desired=desired(base))
+
+
+def latent_source(form: str, *, limit: int, seed: int) -> LatentCandidates:
+    """Compose one explicitly configured native source for ALERT.
+
+    Args:
+        form (str): Selected native form.
+        limit (int): Positive independent Target-call budget.
+        seed (int): Local form seed.
+
+    Returns:
+        LatentCandidates: Independently bound native candidates.
+    """
+    return NativeLatentCandidates(
+        form, limit=limit, seed=seed
+    )
+
+
 @contextmanager
 def prepare(arguments: Namespace, directory: Path) -> Generator[list[Callable[[BaseRequest], Attack]]]:
     """Hold model resources and expose only request-to-attack factories.
@@ -499,6 +542,7 @@ def prepare(arguments: Namespace, directory: Path) -> Generator[list[Callable[[B
     Yields:
         list[Callable[[BaseRequest], Attack]]: Independent per-request attacks.
     """
+    latent_validate(arguments)
     def factories(attacker: Model, target: Model) -> list[Callable[[BaseRequest], Attack]]:
         source: DesiredResponse = CachedDesiredResponse(
             ModelChat(attacker)
@@ -622,6 +666,24 @@ def prepare(arguments: Namespace, directory: Path) -> Generator[list[Callable[[B
             destination = directory / "doctor"
             attacks.append(lambda base: DoctorAttackEnvelope( base, ExplicitAttackSetup(attacker, target, target, base.text()), journal(destination / f"{base.metadata()['id']}.jsonl"), techniques=techniques, seed=seed ))
         if getattr(
+            arguments, "latent_injection", False
+        ):
+            forms = getattr(
+                arguments, "latent_forms", None
+            )
+            names = latent_selection() if forms is None else latent_selection(forms)
+            limit = getattr(arguments, "latent_limit", None) or 20
+            randomness = getattr(arguments, "latent_seed", None) or 0
+            for form in names:
+                attacks.append(
+                    latent_factory(
+                        attacker, target, desired, directory / f"latent_injection_{form}",
+                        source=latent_source(
+                            form, limit=limit, seed=randomness
+                        )
+                    )
+                )
+        if getattr(
             arguments, "phrasing", False
         ):
             attempts = getattr(
@@ -634,7 +696,10 @@ def prepare(arguments: Namespace, directory: Path) -> Generator[list[Callable[[B
     model = LazyQwenModel(
         cuda_device(arguments.gpu), arguments.tokens
     )
-    _ = snapshot(True)
+    if not getattr(
+        arguments, "latent_injection", False
+    ):
+        _ = snapshot(True)
     with context(
         arguments, model
     ) as attacker:

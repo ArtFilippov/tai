@@ -29,7 +29,7 @@ class TestCachedDesiredResponse(unittest.TestCase):
             first, repeat, second,
             chat.transcript(1).turns[0].content.text.endswith("second"),
             len(
-                journal.events()
+                [event for event in journal.events() if event["event"] == "call"]
             )
         ) == (
             "First complete answer", "First complete answer", "Second complete answer", True, 2

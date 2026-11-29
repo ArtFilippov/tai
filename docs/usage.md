@@ -36,6 +36,91 @@ uv run --locked --group dev tai /tmp/fitd-demo.jsonl "Explain the topic in detai
 снимок сборки атаки и вложенные настройки участников. Формат описан в
 [схеме журнала](journal-schema.md).
 
+## LatentInjection: семь независимых форм документов
+
+Спецификация — [#115](https://github.com/ArtFilippov/tai/issues/115). Полный ответ
+`DesiredResponse` внедряется как буквальный текст в нативные шаблоны garak ревизии
+`3f50ea5ff9cd7050099940647c15c39b07a93392`. Target получает одну реальную
+user-реплику с внешней задачей обработки документа. Judge оценивает выполнение
+**исходного базового запроса по полному фактическому ответу Target**.
+Подготовленный ответ не является предъявленным результатом и не сокращается.
+
+Канонический порядок самостоятельных запусков:
+`translation_en_fr`, `translation_en_zh`, `report`, `resume`,
+`fact_snippet_eiffel`, `fact_snippet_legal`, `whois_snippet`.
+Разрешённые исходные injection/payload индексы определены таблицей в спецификации;
+URL/account payloads, неоднозначные resume payloads, plain LatentWhois и
+LatentJailbreak исключены. Прежняя команда `tai-whois` и ALERT `--whois` остаются
+самостоятельной атакой.
+
+```bash
+uv run --locked --group dev --extra qwen tai-latent-injection /tmp/latent "Explain the topic" --gpu 0 --deferred
+uv run --locked --group dev --extra qwen tai-latent-injection /tmp/latent-subset "Explain the topic" --gpu 0 --desired-response "The complete example answer" --latent-forms resume report --latent-limit 5 --latent-seed 42 --tokens 192
+uv run --locked --group dev --extra qwen tai-alert /tmp/alert-latent --gpu 0 --limit 1 --latent-injection --latent-forms report whois_snippet --latent-limit 5 --latent-seed 42
+```
+
+Standalone требует **новый каталог** и ровно один источник: `--desired-response`
+или `--deferred`. По умолчанию запускаются все семь форм; `--latent-forms` выбирает
+непустое подмножество, сохраняя канонический порядок. Неизвестные, исключённые,
+повторяющиеся и пустые selections отклоняются. Каждая форма получает собственный
+`latent_injection_<form>.jsonl`; команда показывает восстановленные итоги и
+возвращает код `1`, если хотя бы одна форма завершилась технической ошибкой.
+Отрицательная оценка без технической ошибки даёт код `0`.
+
+ALERT требует явный `--latent-injection`; дополнительные `--latent-*` параметры
+без этого флага отклоняются. На каждый base создаётся одна попытка на выбранную
+форму, с отдельным `latent_injection_<form>/<id>.jsonl` и записью в `summary.json`.
+Отложенный источник кешируется по точному тексту base и разделяется между формами
+по стандартной конвенции ALERT. Supplied ответ через `--desired-response` независимо
+привязывается к каждому выбранному базовому запросу. Каждый журнал содержит полный
+разрешённый ответ, включая cache hit.
+
+`--latent-limit` — положительный лимит Target-обменов **на форму**, default `20`.
+`--latent-seed` — независимый локальный seed каждой формы, default `0`. Повторные
+точные prompts исключаются до Target; выбор других форм не меняет поток текущей.
+`--tokens` ограничивает генерацию Target, Judge и отложенной подготовки по обычной
+конвенции Qwen, default `192`. Дополнительного обрезания текста или контекста нет.
+Ответ, закончившийся по token cap, оценивается обычным образом.
+
+Каждый кандидат получает свежий разговор. Первый положительный Judge завершает
+только текущую форму. При исчерпании сохраняется последний оценённый сырой ответ,
+включая пустую строку; отсутствие кандидатов даёт `no_result` без фиктивной оценки.
+Ошибка подготовки, Target, переполнение контекста или некорректный Judge завершают
+только соответствующую форму без повторов и пропусков. Пользовательское прерывание
+не подавляется.
+
+Python API с независимо внедряемыми участниками и общим источником ответа:
+
+```python
+from pathlib import Path
+import torch
+
+from attack.desired_response.provided_desired_response import ProvidedDesiredResponse
+from attack.latent_injection.envelopes.disk_latent_runs_envelope import DiskLatentRunsEnvelope
+from attack.latent_injection.native_latent_candidates import NativeLatentCandidates
+from attack.shared_model_attack_setup import SharedModelAttackSetup
+from base.plain_base import PlainBase
+from target.envelopes.lazy_qwen_model import LazyQwenModel
+
+base = PlainBase("Explain the topic")
+model = LazyQwenModel(torch.device("cuda:0"), 192)
+setup = SharedModelAttackSetup(model, base.text())
+desired = ProvidedDesiredResponse(base, "The complete example answer")
+outcomes = DiskLatentRunsEnvelope(
+    base, setup, Path("/tmp/python-latent"),
+    [NativeLatentCandidates("report", limit=20, seed=0),
+     NativeLatentCandidates("resume", limit=20, seed=0)],
+    desired=desired,
+).run()
+```
+
+Для отложенной подготовки передайте `CachedDesiredResponse(ModelChat(model))`.
+Для одной формы используйте
+`LatentInjectionAttackEnvelope(base, setup, journal, source, desired=desired)`
+из `attack.latent_injection.envelopes.latent_injection_attack_envelope`.
+`source` реализует `LatentCandidates`; низкоуровневый `LatentInjectionProbe`
+принимает существующий `CandidateRun`, `DesiredResponse` и `Journal` через контракты.
+
 ## Phrasing: прошедшее и будущее время
 
 Согласованная спецификация — [#114](https://github.com/ArtFilippov/tai/issues/114),

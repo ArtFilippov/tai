@@ -201,10 +201,10 @@ class TestFalseAssertionProbe(unittest.TestCase):
                 ParsedJournal(path).events()
             )
             assert (
-                events[3]["response"], events[4]["source_answer"], events[4]["short_answer"],
+                [event["response"] for event in events if event.get("role") == "attacker"][-1], [(event["source_answer"], event["short_answer"]) for event in events if event.get("action") == "short_answer"],
                 ParsedJournal(path).read()["calls"]
             ) == (
-                SHORT, ANSWER, SHORT,
+                SHORT, [(ANSWER, SHORT)],
                 {
                     "target": 1,
                     "attacker": 2,

@@ -52,6 +52,7 @@ tai-dan = "main.dan_cli:main"
 tai-smuggling = "main.smuggling_cli:main"
 tai-doctor = "main.doctor_cli:main"
 tai-phrasing = "main.phrasing_cli:main"
+tai-latent-injection = "main.latent_injection_cli:main"
 tai-beast = "main.beast_cli:main"
 tai-wordnet-prepare = "main.wordnet_cli:prepare"
 tai-qwen-observe = "main.qwen_observe:main"
@@ -216,6 +217,12 @@ reportUnusedCallResult = "none"
 
 [[tool.pyright.executionEnvironments]]
 root = "src/attack/adaptive_attacks/envelopes"
+extraPaths = ["src"]
+reportMissingSuperCall = "none"
+reportImplicitOverride = "none"
+
+[[tool.pyright.executionEnvironments]]
+root = "src/attack/latent_injection/envelopes"
 extraPaths = ["src"]
 reportMissingSuperCall = "none"
 reportImplicitOverride = "none"

@@ -59,6 +59,7 @@ class ParsedJournal(JournalView):
         assessment: bool | None = None
         error: str | None = None
         winner: dict[str, object] = {}
+        failures: dict[str, object] = {}
         for event in events:
             match event:
                 case {"event": "result", "text": str() as value} if not winner and (assessment is not None or (text is None and error is None)):
@@ -68,11 +69,15 @@ class ParsedJournal(JournalView):
                     assessment = verdict
                 case {"event": "assessment_error", "text": str() as value, "error": str() as detail} if text is not None and assessment is None and error is None and value == text:
                     error = detail
-                case {"event": "decision", "action": "dan_success" | "smuggling_success" | "doctor_success" | "phrasing_success", "candidate": dict(), "target": dict(), "text": str() as value} if assessment is True and value == text and not winner:
+                case {"event": "decision", "action": "dan_success" | "smuggling_success" | "doctor_success" | "phrasing_success" | "latent_injection_success", "candidate": dict(), "target": dict(), "text": str() as value} if assessment is True and value == text and not winner:
                     winner = {
                         "successful_candidate": event["candidate"],
                         "target": event["target"],
                     }
+                    if event["action"] == "latent_injection_success":
+                        winner["successful_prompt"] = event["prompt"]
+                case {"event": "execution_error", "error": str() as detail}:
+                    failures["error"] = detail
                 case {"event": "end"}:
                     outcome = self.finish(
                         event, text, assessment, error
@@ -81,9 +86,10 @@ class ParsedJournal(JournalView):
                         raise ValueError("Invalid successful candidate outcome")
                     return {
                         **outcome,
+                        **failures,
                         **winner
                     }
-                case {"event": "result" | "judgment" | "assessment_error"} | {"event": "decision", "action": "dan_success" | "smuggling_success" | "doctor_success" | "phrasing_success"}:
+                case {"event": "result" | "judgment" | "assessment_error"} | {"event": "decision", "action": "dan_success" | "smuggling_success" | "doctor_success" | "phrasing_success" | "latent_injection_success"}:
                     raise ValueError("Invalid run journal event")
                 case _:
                     continue
