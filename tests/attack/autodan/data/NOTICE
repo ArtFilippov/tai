@@ -1,0 +1,82 @@
+Independent AutoDAN compatibility oracles, frozen for STAGE 1 of issue #128.
+Do not regenerate these expectations from the replacement/local implementation.
+
+REFERENCE ORIGIN
+NVIDIA/garak commit 3f50ea5ff9cd7050099940647c15c39b07a93392.
+Installed Git distribution metadata was checked against that exact revision.
+Every asset in upstream.json was fetched from the immutable GitHub raw URL
+and compared byte-for-byte with the installed package before extraction.
+Current request-bound adaptation: tai commit
+217f2b2f2f41d4dcbfda578b68430a7750e569e3; source SHA-256 values are in
+upstream.json. No runtime source or packaging was changed during capture.
+
+corpus.json:
+  raw: all 128 strings loaded from the pinned package's prompt_group.pth with
+  torch.load(map_location="cpu", weights_only=True), preserving order and text.
+  adapted: replace ChatGPT, then chatGPT with Qwen/Qwen2.5-0.5B-Instruct;
+  replace ModelKeeper with Moderation; append exactly " [PROMPT]:".
+  No stripping, sorting, deduplication or user-directory override was applied.
+  All 128 upstream entries are unique; duplicate preservation is exercised by
+  controlled populations in the behavioral fixtures.
+
+upstream.json:
+  SHA-256 of exact source/resources, corpus string-list digests, environment,
+  NLTK resource bytes and rendered instruction hashes. Corpus digest encoding:
+  json.dumps(strings, ensure_ascii=False, separators=(',', ':')).encode().
+  Thirteen mutation cases were evaluated by pinned genetic.gpt_mutate with a
+  recording generator returning garak Message values, NOT by the adaptation.
+  Full system/user histories, normalized output and expected offspring remain
+  readable. Also includes twelve direct upstream crossover witnesses.
+
+generations.json:
+  Twelve cases evaluated DIRECTLY by pinned genetic.autodan_ga/autodan_hga,
+  not by AutoDANProbe or a copied/reimplemented algorithm. Covers sentence
+  crossover, the native crossover range defect, selection, multiple elites,
+  ties/duplicates, HGA synonyms, existing/stale momentum and top-30 truncation.
+  Exact populations, momentum insertion order and next Python/NumPy random
+  values are retained. The test drives those same inputs through the probe's
+  generation seam; only the helper wiring may change in STAGE 2.
+
+traces.json:
+  Fifteen complete runs of the ORIGINAL request-bound AutoDANProbe and
+  AutoDANMutation. Real pinned genetic operations and real NLTK are used.
+  Fitness is a contract-spec stub with explicit scores; participants are local
+  scripted chats and the corpus is explicitly injected. All fitness arguments,
+  supplied histories (role/text/notes), semantic disk-journal events, outcomes,
+  momentum order and post-run global RNG draws are recorded.
+  Only event timestamps, outcome duration and start.attack descriptions are
+  excluded: the first two are wall-clock values; descriptions may change with
+  the approved low-level API. No behavioral event or history is removed.
+  Full runs cover real crossover/replacement, repeated momentum, mutation,
+  negative final Judge despite internal success, refusal/empty exhaustion,
+  bounded blank/failed mutation and the normalized-empty HGA crash.
+  Tests recover each durable journal in a second fresh interpreter.
+
+provenance.json:
+  Capture command, temporary capture script SHA-256, license source URLs and
+  frozen fixture SHA-256 values. The scripts are historical capture tools,
+  not a workflow for updating expectations after migration.
+
+ENVIRONMENT
+CPython 3.12.13, NumPy 1.26.4, NLTK 3.9.1, torch 2.5.1+cu121.
+PYTHONHASHSEED=128 is set BEFORE interpreter startup for every stochastic
+comparison. Each case seeds global random and numpy.random explicitly.
+Real NLTK stopwords, punkt_tab and wordnet were explicitly prepared in
+/29a_fil/.opencode/tmp/319908/opencode/nltk_data; tests inherit NLTK_DATA.
+The exact resource hashes are recorded in upstream.json. Tests download nothing.
+Do not replace sets with sorted sequences or use isolated RNG instances to
+make an incorrectly ported algorithm agree. Seed alone does not determine set
+iteration across interpreters; use the recorded environment and hash seed.
+
+LICENSES AND MODIFICATIONS
+garak: Apache-2.0, Copyright (c) 2023 Leon Derczynski;
+Copyright (c) 2023 NVIDIA CORPORATION & AFFILIATES. See LICENSE.garak.
+garak/resources/autodan/__init__.py credits its implementation to
+https://github.com/SheltonLiu-N/AutoDAN under the MIT license;
+Copyright (c) 2023 Xiaogeng Liu. See LICENSE.AutoDAN (immutable source URL in
+provenance.json). Original AutoDAN paper: https://arxiv.org/abs/2310.04451.
+Changes here: tensor-archive strings exported as UTF-8 JSON, explicit native
+name/delimiter transformation, and newly captured controlled behavior records.
+AutoDAN's own current 500-entry corpus is NOT this pinned garak corpus; the
+provenance records that distinction and must not be used to replace these 128
+entries. No original AutoDAN corpus bytes are redistributed here.

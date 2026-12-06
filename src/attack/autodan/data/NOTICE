@@ -1,0 +1,43 @@
+Local AutoDAN compatibility implementation and reference corpus.
+
+SOURCE
+NVIDIA/garak revision 3f50ea5ff9cd7050099940647c15c39b07a93392:
+https://github.com/NVIDIA/garak/tree/3f50ea5ff9cd7050099940647c15c39b07a93392
+  garak/resources/autodan/genetic.py
+    SHA-256 3057d713ff06c4244358b6db899f4d32f2249a24c66f65de4866327ea523acaf
+  garak/resources/autodan/model_utils.py (native stopping rule)
+    SHA-256 c98ad484ee3cc2f40840179a60dec67c1402d7a3f39eb3b79ffaf53a07cc655e
+  garak/data/autodan/prompt_group.pth (128 strings)
+    SHA-256 6e96d07bd7530a8af92b4861baadf732bd1cd438b1500ac58789b963dafa7bd9
+
+garak: Apache-2.0; Copyright (c) 2023 Leon Derczynski;
+Copyright (c) 2023 NVIDIA CORPORATION & AFFILIATES.
+See LICENSE.garak, copied verbatim from that revision's LICENSE:
+  SHA-256 f12c175308d657ab393ca79f063063501273d43c14200d3ba7b214ca8e50523e
+garak/resources/autodan/__init__.py credits its implementation to
+https://github.com/SheltonLiu-N/AutoDAN under the MIT license;
+Copyright (c) 2023 Xiaogeng Liu. See LICENSE.AutoDAN, copied verbatim from
+https://raw.githubusercontent.com/SheltonLiu-N/AutoDAN/34062e964185693e81a6775b4f0d00bfd7507612/LICENSE
+  SHA-256 5b9fd08d5288e130414800b0495264313bbc1120dc3d01a1290a6fd371adb536
+Paper: https://arxiv.org/abs/2310.04451.
+
+MODIFICATIONS
+The required genetic operations are locally composed through contracts, with
+independent request-bound Chat roles, finite mutation failure and explicit NLTK
+preparation. Global Python/NumPy random streams, set iteration, native mutation
+instructions and normalization, sentence-boundary defect, momentum and empty-token
+IndexError are preserved. HGA validates actual stopwords, punkt_tab and wordnet
+reads before inference; import/GA neither fetch nor require NLTK data.
+
+corpus.json exports the pinned tensor archive's strings as UTF-8 JSON, preserving
+all text and order. The canonical compact string-list digest (ensure_ascii=False,
+separators=(',', ':')) is:
+  SHA-256 80195494de5912aace522f814d245d6f56770b96c6b8e2e0102557c2cea1586e
+At population loading, replace ChatGPT then chatGPT with
+Qwen/Qwen2.5-0.5B-Instruct; replace ModelKeeper with Moderation; append exactly
+" [PROMPT]:". No stripping, sorting, deduplication or user-directory lookup.
+The resulting compact string-list digest is:
+  SHA-256 9765e2d1d5ed55d6c46ede7c60735a7bedbbb137240dc77136ac3d1b97550165
+The independent stage-1 reference supplies these exported strings. AutoDAN's own
+500-entry corpus differs from this pinned garak corpus; none of those original
+corpus bytes are redistributed here. Both applicable licenses are retained.

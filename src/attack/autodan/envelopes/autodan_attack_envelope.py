@@ -4,6 +4,7 @@ from attack.autodan.autodan_attack import AutoDANAttack
 from attack.autodan.autodan_limits import AutoDANLimits
 from attack.autodan.autodan_mutation import AutoDANMutation
 from attack.autodan.autodan_probe import AutoDANProbe
+from attack.autodan.envelopes.local_autodan_evolution import LocalAutoDANEvolution
 from attack.attack_setup import AttackSetup
 from attack.attack_envelope import AttackEnvelope
 from attack.envelopes.qwen_attack_envelope import QwenAttackEnvelope
@@ -37,8 +38,11 @@ class AutoDANAttackEnvelope(AttackEnvelope):
                         logits,
                         journal,
                         budget=budget,
-                        mutation=AutoDANMutation(
-                            ModelChat(setup.attacker), journal
+                        evolution=LocalAutoDANEvolution(
+                            budget,
+                            AutoDANMutation(
+                                ModelChat(setup.attacker), journal
+                            )
                         ),
                         corpus=AutoDANReference()
                     )

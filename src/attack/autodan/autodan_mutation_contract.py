@@ -1,14 +1,12 @@
-"""Structural native mutation request boundary."""
+"""Bounded prefix revision by an independent Attacker."""
 
 from typing import Protocol
 
-from garak.attempt import Conversation, Message
-
 
 class AutoDANMutationContract(Protocol):
-    """Provide a single separate Attacker reply for garak's mutation."""
+    """Revise one prefix with the pinned instructions and normalization."""
 
-    def generate(self, prompt: Conversation) -> list[Message]:
+    def mutate(self, sentence: str) -> str:
         ...
 
     def description(self) -> dict[str, object]:

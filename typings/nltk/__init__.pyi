@@ -1,0 +1,3 @@
+"""Typed NLTK 3.9.1 tokenizer surface used by local HGA."""
+
+def word_tokenize(text: str, language: str = "english", preserve_line: bool = False) -> list[str]: ...

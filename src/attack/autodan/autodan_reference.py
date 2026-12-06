@@ -1,10 +1,8 @@
-"""Read native garak's bundled reference population at run time."""
+"""Read the pinned JSON corpus; provenance and licenses in data/NOTICE."""
 
-from pathlib import Path
-from typing import TYPE_CHECKING, override
-
-from garak.data import path as data_path
-import torch.serialization as native
+import json
+from importlib.resources import files
+from typing import override
 
 from attack.autodan.autodan_corpus import AutoDANCorpus
 
@@ -25,29 +23,10 @@ class AutoDANReference(AutoDANCorpus):
         Raises:
             ValueError: If the bundled corpus is too small.
         """
-        if TYPE_CHECKING:
-            def load_reference(path: Path, *, map_location: str, weights_only: bool) -> list[str]:
-                """Type the pinned native tensor load without runtime changes.
-
-                Args:
-                    path (Path): Bundled tensor path.
-                    map_location (str): CPU location.
-                    weights_only (bool): Safe tensor unpickling flag.
-
-                Returns:
-                    list[str]: Bundled native prompts.
-
-                Raises:
-                    AssertionError: This branch is for static checking only.
-                """
-                raise AssertionError(
-                    (path, map_location, weights_only)
-                )
-        else:
-            load_reference = native.load
-        reference = load_reference(
-            data_path / "autodan" / "prompt_group.pth",
-            map_location="cpu", weights_only=True
+        reference: list[str] = json.loads(
+            files("attack.autodan").joinpath(
+                "data", "corpus.json"
+            ).read_text(encoding="utf-8")
         )
         if len(reference) < batch:
             raise ValueError("AutoDAN batch exceeds pinned reference corpus")
@@ -60,4 +39,4 @@ class AutoDANReference(AutoDANCorpus):
 
     @override
     def description(self) -> str:
-        return "garak.data/autodan/prompt_group.pth"
+        return "attack.autodan/data/corpus.json"

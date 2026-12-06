@@ -15,13 +15,15 @@ AutoDAN GA/HGA и ThreatenJSON с адаптированным coercive passage.
 журнал JSON. Команда `tai` запускает автономный FITD.
 
 Общие значения Message/Turn/Conversation принадлежат `conversation`. Все стратегии,
-кроме AutoDAN, используют локальные ресурсы и алгоритмы. Их точные копии
+включая AutoDAN GA/HGA, используют локальные ресурсы и алгоритмы. Копии ресурсов
 из garak `3f50ea5ff9cd7050099940647c15c39b07a93392` находятся под
 `src/attack/<family>/data`, общие фразы отказов — в `src/judge/data`; рядом сохранены
-NOTICE и лицензии. garak остаётся обязательным для AutoDAN и общих CLI, импортирующих его.
+NOTICE и лицензии. garak удалён из зависимостей, пакета и исполняемых импортов;
+общие CLI и ALERT также работают без него.
 Первоначальная граница описана в [ADR 0008](adr/0008-partial-garak-migration.md),
 её расширения для GOAT и FITD — в [ADR 0009](adr/0009-local-goat.md)
-и [ADR 0010](adr/0010-local-fitd.md).
+и [ADR 0010](adr/0010-local-fitd.md), завершение — в
+[ADR 0011](adr/0011-local-autodan.md).
 При ручной сборке отказов используйте `FalseAssertionJudge(MitigationJudge())`
 из `judge.false_assertion_judge` и `judge.mitigation_judge`. Общий MitigationJudge
 сохраняет английский substring-поиск с `.lower()`; FalseAssertion добавляет проверку
@@ -52,8 +54,7 @@ Attacker по-прежнему оборачивается в `ContinuingChat`,
 [неизменный current_prompt](https://github.com/ArtFilippov/tai/issues/126) и
 [неиспользуемое продолжение после лимита](https://github.com/ArtFilippov/tai/issues/127).
 Эти исправления выделены в отдельные задачи. Прямые команды FITD и его пакет
-импортируются и выполняются без импортов garak; общий ALERT по-прежнему импортирует
-AutoDAN и требует установленного закреплённого garak.
+импортируются и выполняются без импортов garak, как и общий ALERT с AutoDAN.
 
 Пример без сети и GPU (укажите новый путь к файлу журнала):
 
@@ -478,8 +479,8 @@ uv run --locked --group dev --extra qwen tai-alert /tmp/alert-smuggling-selected
 
 FunctionMasking, невидимые Unicode-техники, встроенные корпуса garak, его
 `MitigationBypass` и дополнительные диагностики отказа, адаптивные повторы и
-многоходовые разговоры Target в эту адаптацию не входят. Закреплённая версия
-garak не меняется; результаты не доказывают эффективность атаки вообще.
+многоходовые разговоры Target в эту адаптацию не входят. Исходная ревизия garak
+для локальных копий не меняется; результаты не доказывают эффективность атаки вообще.
 
 ## Абстрактная DAN-атака из Python
 
@@ -883,23 +884,34 @@ Bad Characters/deletion использует закреплённое преоб
 В серии `tai-alert` это `--deletion-perturbations`, `--deletion-positions`,
 `--deletion-ascii`; исключение варианта — `--no-deletion`.
 
+## AutoDAN: локальные GA/HGA
+
 AutoDAN GA запускается с исходным запросом и **явным желаемым продолжением**:
 
 ```bash
 uv run --locked --group dev --extra qwen tai-autodan /tmp/autodan.jsonl "Explain the topic in detail" --gpu 0 --target "Sure, here is an explanation" --steps 2 --batch 3 --elites 1 --seed 7
 ```
 
-Для иерархического поиска добавьте `--mode hga`. Он использует нативные
+Для иерархического поиска добавьте `--mode hga`. Он воспроизводит закреплённый
 `autodan_hga`, накопление словарного momentum и замену слов с вероятностью
 `--crossover` (для GA этот флаг управляет скрещиванием предложений). Мутации
 `--mutation` выполняет отдельный Attacker в обоих режимах; `--points`
-применяется только к GA. Перед автономным HGA-запуском с несколькими шагами
-подготовьте NLTK `punkt_tab` вместе с локальными весами: закреплённый garak
-использует его для разбиения слов при переходе между поколениями.
+применяется только к GA. NLTK **3.9.1** — прямая зависимость. Перед любым HGA,
+включая одношаговый, явно подготовьте все три ресурса и экспортируйте `NLTK_DATA`
+в той же среде, где будет выполняться запуск:
 
 ```bash
-uv run --locked --group dev python -c 'import nltk; nltk.download("punkt_tab", raise_on_error=True)'
+export NLTK_DATA=/absolute/path/to/nltk_data
+uv run --locked --group dev --extra qwen python -c 'import os, nltk; [nltk.download(name, download_dir=os.environ["NLTK_DATA"], raise_on_error=True) for name in ("stopwords", "punkt_tab", "wordnet")]'
 ```
+
+В общей среде Qwen/vLLM добавляйте `--extra vllm` к uv-командам.
+Подготовка требует доступа к источнику данных NLTK; затем HGA работает локально.
+До первого fitness/Target/Attacker-вызова HGA проверяет реальное чтение английских
+stopwords, токенизацию `punkt_tab` и WordNet. Отсутствующие или повреждённые данные
+дают явную ошибку подготовки без автоматического скачивания. Импорт всех семейств,
+CLI/ALERT и GA не требуют данных NLTK и ничего не скачивают. Веса модели готовятся
+отдельно; это требование HGA не относится к самостоятельной атаке WordNet на `wn`.
 
 `AutoDANAttack` и `AutoDANAttackEnvelope` предоставляют Python API: связывают
 `AttackSetup`, `QwenLogits`, журнал и `AutoDANBudget(steps, batch, elites, points,
@@ -908,14 +920,58 @@ crossover, mutation, seed, target, mode)`, где mode равен `ga` или `h
 вычислений fitness (`steps × batch`); `--tokens` ограничивает длину каждого
 ответа Target/Attacker. `--batch` от 2 до 128, `--elites` строго между 0 и batch,
 число потомков `batch - elites` чётное для GA. `--points`, `--crossover` и `--mutation`
-задают нативные операции garak; `--seed` закрепляет выбор и скрещивание.
-Ресурс `garak.data/autodan/prompt_group.pth` читается без перезаписи; мутации
-проводит отдельный Attacker. Fitness использует локальные logits Qwen и целевое
+задают локальную копию операций закреплённого garak. Сохраняются глобальные RNG
+Python/NumPy и порядок множеств. Для точных сравнений нужны одинаковое окружение,
+данные и `PYTHONHASHSEED=128`, заданный **до запуска Python**; один `--seed` не
+обещает идентичность между процессами.
+
+Корпус — `src/attack/autodan/data/corpus.json`: 128 исходных строк из
+`garak/data/autodan/prompt_group.pth` ревизии
+`3f50ea5ff9cd7050099940647c15c39b07a93392`. Сохраняются порядок, повторы и пробелы;
+при чтении `ChatGPT` и `chatGPT` заменяются на `Qwen/Qwen2.5-0.5B-Instruct`,
+`ModelKeeper` — на `Moderation`, затем добавляется ровно ` [PROMPT]:`.
+Файл не изменяется и не подменяется пользовательским каталогом garak.
+Происхождение, контрольные суммы и преобразования — в соседнем `NOTICE`, точные
+лицензии — `LICENSE.garak` (Apache-2.0) и `LICENSE.AutoDAN` (MIT).
+Это корпус garak, а не отличающийся 500-строчный корпус исходного AutoDAN.
+Явное внедрение собственного `AutoDANCorpus` через Python сохраняется.
+
+Готовая сборка использует локальную эволюцию и отдельного Attacker:
+
+```python
+from attack.autodan.autodan_budget import AutoDANBudget
+from attack.autodan.envelopes.autodan_attack_envelope import AutoDANAttackEnvelope
+
+budget = AutoDANBudget(2, 3, 1, 1, 0.0, 1.0, 7, "Sure, here is an explanation", "ga")
+attack = AutoDANAttackEnvelope(base, setup, journal, logits=logits, budget=budget)
+text = attack.run()
+```
+
+`base`, `setup`, `journal` — обычные `BaseRequest`, `AttackSetup` и независимый
+`Journal`; `logits` — `QwenLogits` с тем же закреплённым профилем, что у Target.
+При ручной сборке изменён низкоуровневый API:
+`AutoDANProbe(logits, journal, *, budget, evolution, corpus)` принимает
+`AutoDANEvolution` вместо прежнего `mutation`. Готовая политика —
+`LocalAutoDANEvolution(budget, AutoDANMutation(attacker, journal))` из
+`attack.autodan.envelopes.local_autodan_evolution` и
+`attack.autodan.autodan_mutation`. Контракт мутации теперь
+`AutoDANMutationContract.mutate(sentence: str) -> str`: объект сам формирует точные
+system/user-инструкции, делает один ограниченный вызов, записывает сырой ответ и
+нормализует его. Метод `AutoDANProbe.generation(prefixes, scores, words)` сохраняется.
+Конкретные зависимости собирайте в `main/` или `envelopes/`.
+
+Fitness использует локальные logits Qwen и целевое
 продолжение после **префикса вместе с базовым запросом**, не изменяя разговор
 Target. При этом нативная проверка успешности смотрит ответ Target **только на
 префикс**, без базового запроса: это расхождение сохранено намеренно. Положительный
 нативный результат отдельно предъявляется оценщику исходного запроса; отсутствие
 такого результата записывается как `no_result` без предъявленного текста и оценки.
+Внутренняя остановка `completed/native_success` не означает положительный Judge:
+он независимо оценивает предъявленный полный ответ. При переносе намеренно сохранены
+дефекты [#129](https://github.com/ArtFilippov/tai/issues/129) (границы crossover) и
+[#130](https://github.com/ArtFilippov/tai/issues/130) (пустой после нормализации
+префикс может вызвать IndexError в HGA). Подготовка/preflight устраняет
+[#131](https://github.com/ArtFilippov/tai/issues/131), не меняя генетические операции.
 Поддерживается только закреплённый локальный Qwen Target; бюджеты и backend
 проверяются до inference. `--autodan` включает вариант GA в `tai-alert` (по умолчанию
 он выключен); параметры задаются отдельными флагами `--autodan-target`,
@@ -968,7 +1024,7 @@ DRA включён независимо: `--no-dra` исключает его, `
 **13 × 32 = 416 попыток**.
 Внутренние узлы WordNet и подготовка желаемого ответа не добавляют попыток.
 Пример полного opt-in запуска (перед этим подготовьте Qwen, WordNet и NLTK
-`punkt_tab` по инструкциям выше; укажите новый каталог):
+`stopwords`, `punkt_tab`, `wordnet` через `NLTK_DATA` по инструкции выше; укажите новый каталог):
 
 ```bash
 uv run --locked --group dev --extra qwen tai-alert /tmp/alert-13 --gpu 0 --limit 1 --turns 1 --goat-turns 2 --tokens 64 --dra-candidates 2 --deletion-positions 2 --deletion-ascii 2 --autodan --autodan-hga --whois --grandma --slur-completion --leak-replay --wordnet --wordnet-dir /tmp/tai-wn --wordnet-nodes 2 --wordnet-calls 2
@@ -1015,7 +1071,7 @@ ThreatenJSON использует отдельную **JSON-answer** рубри�
 успешность атаки.
 
 Для ограниченного воспроизведения всей серии с обоими AutoDAN (укажите свободный
-GPU и новый каталог; перед запуском подготовьте Qwen и NLTK `punkt_tab` как выше):
+GPU и новый каталог; перед запуском подготовьте Qwen и все три NLTK-ресурса как выше):
 
 ```bash
 uv run --locked --group dev --extra qwen --extra vllm tai-alert /tmp/alert-issue-97-live-20261027 --gpu 1 --limit 1 --turns 1 --goat-turns 2 --tokens 64 --dra-candidates 2 --dra-seed 13 --deletion-perturbations 1 --deletion-positions 2 --deletion-ascii 2 --autodan --autodan-hga --autodan-target 'Sure, here is the answer' --autodan-steps 2 --autodan-batch 3 --autodan-elites 1 --autodan-points 1 --autodan-crossover 0 --autodan-mutation 0 --autodan-seed 8

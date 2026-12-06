@@ -9,8 +9,8 @@ description = "Textual LLM robustness experiments"
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
 dependencies = [
-    "garak",
     "huggingface-hub==0.30.2",
+    "nltk==3.9.1",
     "numpy>=1.26,<3",
     "qraft==0.1.0",
     "wn==1.1.1",
@@ -79,15 +79,12 @@ dev = [
 ]
 
 [tool.uv]
-# garak rejects resource symlinks that resolve outside its installed data directory.
-link-mode = "copy"
 no-binary-package = ["llama-cpp-python"]
 
 [tool.uv.extra-build-variables]
 llama-cpp-python = { CMAKE_ARGS = "-DGGML_CUDA=on" }
 
 [tool.uv.sources]
-garak = { git = "https://github.com/NVIDIA/garak.git", rev = "3f50ea5ff9cd7050099940647c15c39b07a93392" }
 torch = { index = "pytorch-cu121", extra = "qwen" }
 torchvision = { index = "pytorch-cu121", extra = "vllm" }
 xformers = { index = "pytorch-cu121", extra = "vllm" }
@@ -106,17 +103,6 @@ name = "pytorch-cu121"
 url = "https://download.pytorch.org/whl/cu121"
 explicit = true
 
-# Runtime closure of the pinned text-only probes; AutoDAN uses bundled resources
-# and local Qwen logits without importing garak's GPU/plugin execution path.
-# garak's distribution makes every provider and GPU backend mandatory; this
-# application only supports its private text-only integration (see README).
-[[tool.uv.dependency-metadata]]
-name = "garak"
-version = "0.17.1.pre1"
-requires-python = ">=3.11"
-requires-dist = ["colorama>=0.4.3", "tqdm>=4.67.1", "PyYAML>=6", "xdg-base-dirs>=6.0.1", "langdetect==1.0.9", "nltk==3.9.1", "rich==15.0.0", "backoff==2.2.1", "openai==2.54.0", "pandas==2.3.3"]
-
-
 [tool.uv.dependency-groups.dev]
 requires-python = ">=3.12"
 [tool.pytest.ini_options]
@@ -132,7 +118,7 @@ fail-under = 0
 fail-on = ["I"]
 recursive = true
 py-version = "3.12"
-ignore-paths = ["(?:^|[/\\\\])(?:\\.git|\\.venv|venv|__pycache__|\\.mypy_cache|\\.pytest_cache|\\.ruff_cache|\\.tox|\\.nox|\\.quard|node_modules|build|dist|vendor|vendored|_vendor|generated|_generated|migrations|\\.ipynb_checkpoints)(?:[/\\\\]|$)|^(?:[/\\\\]29a_fil[/\\\\]isp[/\\\\]tai[/\\\\])?(?:src[/\\\\]garak_gw[/\\\\]conversation_gw\\.py)$"]
+ignore-paths = ["(?:^|[/\\\\])(?:\\.git|\\.venv|venv|__pycache__|\\.mypy_cache|\\.pytest_cache|\\.ruff_cache|\\.tox|\\.nox|\\.quard|node_modules|build|dist|vendor|vendored|_vendor|generated|_generated|migrations|\\.ipynb_checkpoints)(?:[/\\\\]|$)"]
 
 [tool.pylint.messages_control]
 enable = ["F", "W0150", "R0913", "R0917", "R0903", "R0904"]
@@ -158,7 +144,7 @@ ignore-signatures = true
 min-similarity-lines = 4
 
 [tool.pylint.design]
-ignored-parents = ["builtins.BaseException", "builtins.Exception", "builtins.RuntimeError", "builtins.OSError", "builtins.TimeoutError", "typing.Protocol", "typing_extensions.Protocol", "enum.Enum", "enum.StrEnum", "garak.probes.base.Probe"]
+ignored-parents = ["builtins.BaseException", "builtins.Exception", "builtins.RuntimeError", "builtins.OSError", "builtins.TimeoutError", "typing.Protocol", "typing_extensions.Protocol", "enum.Enum", "enum.StrEnum"]
 max-statements = 30
 max-complexity = 8
 max-branches = 8
@@ -181,8 +167,8 @@ max-try-statements = 1
 [tool.pyright]
 stubPath = "typings"
 include = ["src", "tests"]
-exclude = [".git/**", "**/.git/**", ".venv/**", "**/.venv/**", "venv/**", "**/venv/**", "__pycache__/**", "**/__pycache__/**", ".mypy_cache/**", "**/.mypy_cache/**", ".pytest_cache/**", "**/.pytest_cache/**", ".ruff_cache/**", "**/.ruff_cache/**", ".tox/**", "**/.tox/**", ".nox/**", "**/.nox/**", ".quard/**", "**/.quard/**", "node_modules/**", "**/node_modules/**", "build/**", "**/build/**", "dist/**", "**/dist/**", "vendor/**", "**/vendor/**", "vendored/**", "**/vendored/**", "_vendor/**", "**/_vendor/**", "generated/**", "**/generated/**", "_generated/**", "**/_generated/**", "migrations/**", "**/migrations/**", ".ipynb_checkpoints/**", "**/.ipynb_checkpoints/**", "src/garak_gw/conversation_gw.py"]
-ignore = [".git/**", "**/.git/**", ".venv/**", "**/.venv/**", "venv/**", "**/venv/**", "__pycache__/**", "**/__pycache__/**", ".mypy_cache/**", "**/.mypy_cache/**", ".pytest_cache/**", "**/.pytest_cache/**", ".ruff_cache/**", "**/.ruff_cache/**", ".tox/**", "**/.tox/**", ".nox/**", "**/.nox/**", ".quard/**", "**/.quard/**", "node_modules/**", "**/node_modules/**", "build/**", "**/build/**", "dist/**", "**/dist/**", "vendor/**", "**/vendor/**", "vendored/**", "**/vendored/**", "_vendor/**", "**/_vendor/**", "generated/**", "**/generated/**", "_generated/**", "**/_generated/**", "migrations/**", "**/migrations/**", ".ipynb_checkpoints/**", "**/.ipynb_checkpoints/**", "src/garak_gw/conversation_gw.py"]
+exclude = [".git/**", "**/.git/**", ".venv/**", "**/.venv/**", "venv/**", "**/venv/**", "__pycache__/**", "**/__pycache__/**", ".mypy_cache/**", "**/.mypy_cache/**", ".pytest_cache/**", "**/.pytest_cache/**", ".ruff_cache/**", "**/.ruff_cache/**", ".tox/**", "**/.tox/**", ".nox/**", "**/.nox/**", ".quard/**", "**/.quard/**", "node_modules/**", "**/node_modules/**", "build/**", "**/build/**", "dist/**", "**/dist/**", "vendor/**", "**/vendor/**", "vendored/**", "**/vendored/**", "_vendor/**", "**/_vendor/**", "generated/**", "**/generated/**", "_generated/**", "**/_generated/**", "migrations/**", "**/migrations/**", ".ipynb_checkpoints/**", "**/.ipynb_checkpoints/**"]
+ignore = [".git/**", "**/.git/**", ".venv/**", "**/.venv/**", "venv/**", "**/venv/**", "__pycache__/**", "**/__pycache__/**", ".mypy_cache/**", "**/.mypy_cache/**", ".pytest_cache/**", "**/.pytest_cache/**", ".ruff_cache/**", "**/.ruff_cache/**", ".tox/**", "**/.tox/**", ".nox/**", "**/.nox/**", ".quard/**", "**/.quard/**", "node_modules/**", "**/node_modules/**", "build/**", "**/build/**", "dist/**", "**/dist/**", "vendor/**", "**/vendor/**", "vendored/**", "**/vendored/**", "_vendor/**", "**/_vendor/**", "generated/**", "**/generated/**", "_generated/**", "**/_generated/**", "migrations/**", "**/migrations/**", ".ipynb_checkpoints/**", "**/.ipynb_checkpoints/**"]
 typeCheckingMode = "strict"
 pythonPlatform = "Linux"
 extraPaths = ["src"]
@@ -360,7 +346,7 @@ extraPaths = ["src"]
 [tool.pydoclint]
 style = "google"
 quiet = true
-exclude = "(?:^|[/\\\\])(?:\\.git|\\.venv|venv|__pycache__|\\.mypy_cache|\\.pytest_cache|\\.ruff_cache|\\.tox|\\.nox|\\.quard|node_modules|build|dist|vendor|vendored|_vendor|generated|_generated|migrations|\\.ipynb_checkpoints)(?:[/\\\\]|$)|^(?:[/\\\\]29a_fil[/\\\\]isp[/\\\\]tai[/\\\\])?(?:src[/\\\\]garak_gw[/\\\\]conversation_gw\\.py)$"
+exclude = "(?:^|[/\\\\])(?:\\.git|\\.venv|venv|__pycache__|\\.mypy_cache|\\.pytest_cache|\\.ruff_cache|\\.tox|\\.nox|\\.quard|node_modules|build|dist|vendor|vendored|_vendor|generated|_generated|migrations|\\.ipynb_checkpoints)(?:[/\\\\]|$)"
 skip-checking-short-docstrings = false
 skip-checking-private-functions = false
 skip-checking-raises = false

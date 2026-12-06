@@ -599,7 +599,7 @@ class TestAlertSeries(unittest.TestCase):
         ), patch(
             "main.alert_series.snapshot", return_value=None
         ), patch(
-            "garak.resources.autodan.genetic.nltk.word_tokenize", side_effect=str.split
+            "attack.autodan.nltk_lexicon.NLTKLexicon.tokens", side_effect=str.split
         ), prepare(
             arguments,
             Path(directory)

@@ -15,7 +15,7 @@
   [отчёт #97](docs/issue-97-verification.md), [проверка 13 вариантов #103](docs/issue-103-verification.md). Формат журналов:
   [схема](docs/journal-schema.md).
 - Официальная документация сторонних проектов: [PyRIT](https://microsoft.github.io/PyRIT/),
-  [garak — руководство пользователя](https://docs.garak.ai/garak/) и
+  [garak — руководство источника адаптаций](https://docs.garak.ai/garak/) и
   [garak — справочник по коду](https://reference.garak.ai/).
 
 ## Запуск
@@ -27,6 +27,23 @@ git submodule update --init --recursive
 uv sync --locked --group dev --extra qwen
 uv run --locked --group dev --extra qwen tai-qwen prepare
 ```
+
+Все семейства, включая AutoDAN GA/HGA, используют локальные алгоритмы и ресурсы;
+garak не устанавливается и не импортируется. Происхождение и лицензии копий
+сохранены рядом с ресурсами. AutoDAN поставляет точный 128-строчный корпус
+закреплённого garak как JSON; детали и Python-сборка — в
+[руководстве](docs/usage.md#autodan-локальные-gahga).
+
+Для **HGA** заранее явно подготовьте данные прямой зависимости `nltk==3.9.1`:
+
+```bash
+export NLTK_DATA=/absolute/path/to/nltk_data
+uv run --locked --group dev --extra qwen python -c 'import os, nltk; [nltk.download(name, download_dir=os.environ["NLTK_DATA"], raise_on_error=True) for name in ("stopwords", "punkt_tab", "wordnet")]'
+```
+
+Сохраняйте `NLTK_DATA` при запуске. HGA проверяет чтение всех трёх ресурсов до
+инференса, без автоматического скачивания. Импорт и GA работают без этих данных
+и без сети. В общей среде Qwen/vLLM добавляйте `--extra vllm` ко всем uv-командам.
 
 Для одного базового запроса выберите команду из `src/main/`.
 К каждой строке таблицы добавьте спереди `uv run --locked --group dev --extra qwen`.

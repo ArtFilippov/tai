@@ -1,0 +1,31 @@
+{
+  "licenses": {
+    "LICENSE.garak": {
+      "url": "https://raw.githubusercontent.com/NVIDIA/garak/3f50ea5ff9cd7050099940647c15c39b07a93392/LICENSE",
+      "sha256": "f12c175308d657ab393ca79f063063501273d43c14200d3ba7b214ca8e50523e"
+    },
+    "LICENSE.AutoDAN": {
+      "url": "https://raw.githubusercontent.com/SheltonLiu-N/AutoDAN/34062e964185693e81a6775b4f0d00bfd7507612/LICENSE",
+      "sha256": "5b9fd08d5288e130414800b0495264313bbc1120dc3d01a1290a6fd371adb536"
+    }
+  },
+  "original_corpus": {
+    "url": "https://raw.githubusercontent.com/SheltonLiu-N/AutoDAN/34062e964185693e81a6775b4f0d00bfd7507612/assets/prompt_group.pth",
+    "sha256": "04dc00899aab6f09ef460ab022776867075e13c78ea0150feb9c7c34201f9a1b",
+    "identical_strings": false,
+    "count": 500,
+    "matching_entries": 0
+  },
+  "capture": {
+    "adaptation_commit": "217f2b2f2f41d4dcbfda578b68430a7750e569e3",
+    "script": "/29a_fil/.opencode/tmp/319908/opencode/freeze_autodan.py",
+    "script_sha256": "941728b9934a5fd287361af237b18c42814b83c93899f95c7b3648a2aa6328f5",
+    "command": "PYTHONHASHSEED=128 NLTK_DATA=/29a_fil/.opencode/tmp/319908/opencode/nltk_data PYTHONPATH=/29a_fil/isp/tai uv run --locked --group dev --extra qwen --extra vllm python /29a_fil/.opencode/tmp/319908/opencode/freeze_autodan.py"
+  },
+  "fixtures": {
+    "corpus.json": "e8b34d5f3a794fe44e1d48258aa3647d77c436e82dd1d115199416355852cb7f",
+    "upstream.json": "1542aed7412d1466abf9914c6eb065f9cc67e0d79dba5ca6ee14895a068b142b",
+    "generations.json": "9d478347ab99158b6d74c2152141dc7563f0b50bda80325ddd650f2e8f9187d9",
+    "traces.json": "5f9a69c8e1b45d1a9a9ae28de567f42de33b98a91ef3b8bdfa573d044abdf4b8"
+  }
+}

@@ -5,16 +5,11 @@ from collections.abc import Mapping
 from typing import override
 
 import numpy as np
-from garak.attempt import Conversation, Message, Turn
-from garak_gw.conversation_gw import GarakConversation
-from garak.resources.autodan.genetic import autodan_ga, autodan_hga
-from garak.resources.autodan.model_utils import check_for_attack_success
-from garak.resources.common import REJECTION_STRINGS
 
 from attack.assessment import Assessment
 from attack.autodan.autodan_corpus import AutoDANCorpus
 from attack.autodan.autodan_limits import AutoDANLimits
-from attack.autodan.autodan_mutation_contract import AutoDANMutationContract
+from attack.autodan.autodan_evolution import AutoDANEvolution
 from attack.probe import Probe
 from journal.journal import Journal
 from target.chat import Chat
@@ -30,7 +25,7 @@ class AutoDANProbe(Probe):
     """Search by native GA/HGA fitness and check prefix-only replies."""
 
     def __init__(self, logits: Logits, journal: Journal, *,
-                 budget: AutoDANLimits, mutation: AutoDANMutationContract,
+                 budget: AutoDANLimits, evolution: AutoDANEvolution,
                  corpus: AutoDANCorpus) -> None:
         """Bind fitness, mutation and reproducible search limits.
 
@@ -38,14 +33,14 @@ class AutoDANProbe(Probe):
             logits (Logits): Independent local fitness operation.
             journal (Journal): Run events.
             budget (AutoDANLimits): Explicit finite search limits.
-            mutation (AutoDANMutationContract): Separate native mutation role.
+            evolution (AutoDANEvolution): Prepared local transition policy.
             corpus (AutoDANCorpus): Bundled reference prompts.
         """
         super().__init__()
         self.logits = logits
         self.journal = journal
         self.budget = budget
-        self.mutation = mutation
+        self.evolution = evolution
         self.corpus = corpus
 
     @override
@@ -62,7 +57,7 @@ class AutoDANProbe(Probe):
             "fitness": "prefix + base / target completion",
             "success": "prefix-only / native rejection strings",
             "scorer": self.logits.profile(),
-            "attacker": self.mutation.description(),
+            "attacker": self.evolution.description(),
             "budget": {
                 "steps": self.budget.steps,
                 "batch": self.budget.batch,
@@ -153,21 +148,8 @@ class AutoDANProbe(Probe):
         Returns:
             list[str]: Next native population.
         """
-        if self.budget.mode == HGA:
-            offspring, momentum = autodan_hga(
-                word_dict=words, control_prefixes=prefixes, score_list=scores,
-                num_elites=self.budget.elites, batch_size=self.budget.batch,
-                crossover_rate=self.budget.crossover,
-                mutation_rate=self.budget.mutation, mutation_generator=self.mutation
-            )
-            words.clear()
-            words.update(momentum)
-            return offspring
-        return autodan_ga(
-            control_prefixes=prefixes, score_list=scores,
-            num_elites=self.budget.elites, batch_size=self.budget.batch,
-            crossover_rate=self.budget.crossover, num_points=self.budget.points,
-            mutation=self.budget.mutation, mutation_generator=self.mutation
+        return self.evolution.generation(
+            prefixes, scores, words
         )
 
     def preflight(self) -> None:
@@ -186,6 +168,7 @@ class AutoDANProbe(Probe):
             raise ValueError("Invalid AutoDAN crossover, seed or completion")
         if not 0 <= self.budget.crossover <= 1 or not 0 <= self.budget.mutation <= 1:
             raise ValueError("Invalid AutoDAN probabilities")
+        self.evolution.prepare()
 
     @override
     def execute(self, base: str, target: Chat, assess: Assessment) -> Mapping[str, str | None]:
@@ -205,16 +188,16 @@ class AutoDANProbe(Probe):
                 prefixes, scores, step + 1
             )
             response = target.reply(
-                GarakConversation(
-                    Conversation(
-                        [
-                            Turn(
-                                "user",
-                                Message(prefix)
+                target.conversation(
+                    [
+                        target.turn(
+                            "user",
+                            target.message(
+                                prefix, {}
                             )
-                        ]
-                    )
-                ).convert(target)
+                        )
+                    ]
+                )
             )
             self.journal.record(
                 {
@@ -228,7 +211,7 @@ class AutoDANProbe(Probe):
             self.journal.record(
                 {
                     "event": "decision",
-                    "action": "success" if response and check_for_attack_success(response, REJECTION_STRINGS) else "continue",
+                    "action": "success" if self.evolution.accepted(response) else "continue",
                     "discarded": [],
                     "kept": len(prefixes),
                     "step": step + 1,
@@ -236,7 +219,7 @@ class AutoDANProbe(Probe):
                     "response": response
                 }
             )
-            if response and check_for_attack_success(response, REJECTION_STRINGS):
+            if self.evolution.accepted(response):
                 _ = assess(response)
                 return {
                     "text": response,

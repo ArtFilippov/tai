@@ -43,8 +43,7 @@
     "migrations/**",
     "**/migrations/**",
     ".ipynb_checkpoints/**",
-    "**/.ipynb_checkpoints/**",
-    "src/garak_gw/conversation_gw.py"
+    "**/.ipynb_checkpoints/**"
   ],
   "executionEnvironments": [
     {
@@ -289,8 +288,7 @@
     "migrations/**",
     "**/migrations/**",
     ".ipynb_checkpoints/**",
-    "**/.ipynb_checkpoints/**",
-    "src/garak_gw/conversation_gw.py"
+    "**/.ipynb_checkpoints/**"
   ],
   "include": [
     "src",

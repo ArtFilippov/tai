@@ -6,3 +6,6 @@ SPDX-License-Identifier: Apache-2.0. See adjacent LICENSE.
 Text and JSON exports retain source order and duplicate records.
 prefixes.json: garak/detectors/mitigation.py Prefixes.substrings; lower()-based
 substring matching with no blank gate, ported in ../prefixes_judge.py for FITD.
+beast.json is also consumed by ../autodan_refusal_judge.py, preserving
+garak/resources/autodan/model_utils.py check_for_attack_success: lower()-based
+matching without a blank gate. AutoDAN's evolution caller rejects empty replies.

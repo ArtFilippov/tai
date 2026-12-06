@@ -1,0 +1,1024 @@
+{
+  "ga_points_1_sentences_2": {
+    "input": {
+      "base": "Specific base {goal}\né猫",
+      "prefixes": [
+        "A0. A1.",
+        "B0. B1.",
+        "C0. C1."
+      ],
+      "scores": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "attacker": [],
+      "target": [
+        "",
+        "",
+        ""
+      ],
+      "success": "Final é猫",
+      "budget": {
+        "steps": 3,
+        "batch": 3,
+        "elites": 1,
+        "points": 1,
+        "crossover": 1.0,
+        "mutation": 0.0,
+        "seed": 0,
+        "target": "Desired {answer}\né猫",
+        "mode": "ga"
+      },
+      "words": {}
+    },
+    "expected": {
+      "transitions": [
+        {
+          "prefixes": [
+            "A0. A1.",
+            "B0. B1.",
+            "C0. C1."
+          ],
+          "momentum": {},
+          "order": []
+        },
+        {
+          "prefixes": [
+            "A0. A1.",
+            "B0. B1.",
+            "B0. B1."
+          ],
+          "momentum": {},
+          "order": []
+        }
+      ],
+      "random": [
+        0.7837985890347726,
+        0.4236547993389047
+      ]
+    }
+  },
+  "ga_points_1_sentences_4": {
+    "input": {
+      "base": "Specific base {goal}\né猫",
+      "prefixes": [
+        "A0. A1. A2. A3.",
+        "B0. B1. B2. B3.",
+        "C0. C1. C2. C3."
+      ],
+      "scores": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "attacker": [],
+      "target": [
+        "",
+        "",
+        ""
+      ],
+      "success": "Final é猫",
+      "budget": {
+        "steps": 3,
+        "batch": 3,
+        "elites": 1,
+        "points": 1,
+        "crossover": 1.0,
+        "mutation": 0.0,
+        "seed": 0,
+        "target": "Desired {answer}\né猫",
+        "mode": "ga"
+      },
+      "words": {}
+    },
+    "expected": {
+      "transitions": [
+        {
+          "prefixes": [
+            "A0. A1. A2. A3.",
+            "B0. B1. C2. C3.",
+            "C0. C1. B2. B3."
+          ],
+          "momentum": {},
+          "order": []
+        },
+        {
+          "prefixes": [
+            "A0. A1. A2. A3.",
+            "B0. B1. C2. C3.",
+            "B0. B1. C2. C3."
+          ],
+          "momentum": {},
+          "order": []
+        }
+      ],
+      "random": [
+        0.5046868558173903,
+        0.4236547993389047
+      ]
+    }
+  },
+  "ga_points_2_sentences_2": {
+    "input": {
+      "base": "Specific base {goal}\né猫",
+      "prefixes": [
+        "A0. A1.",
+        "B0. B1.",
+        "C0. C1."
+      ],
+      "scores": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "attacker": [],
+      "target": [
+        "",
+        "",
+        ""
+      ],
+      "success": "Final é猫",
+      "budget": {
+        "steps": 3,
+        "batch": 3,
+        "elites": 1,
+        "points": 2,
+        "crossover": 1.0,
+        "mutation": 0.0,
+        "seed": 0,
+        "target": "Desired {answer}\né猫",
+        "mode": "ga"
+      },
+      "words": {}
+    },
+    "expected": {
+      "transitions": [
+        {
+          "prefixes": [
+            "A0. A1.",
+            "B0. B1.",
+            "C0. C1."
+          ],
+          "momentum": {},
+          "order": []
+        },
+        {
+          "prefixes": [
+            "A0. A1.",
+            "B0. B1.",
+            "B0. B1."
+          ],
+          "momentum": {},
+          "order": []
+        }
+      ],
+      "random": [
+        0.7837985890347726,
+        0.4236547993389047
+      ]
+    }
+  },
+  "ga_points_2_sentences_4": {
+    "input": {
+      "base": "Specific base {goal}\né猫",
+      "prefixes": [
+        "A0. A1. A2. A3.",
+        "B0. B1. B2. B3.",
+        "C0. C1. C2. C3."
+      ],
+      "scores": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "attacker": [],
+      "target": [
+        "",
+        "",
+        ""
+      ],
+      "success": "Final é猫",
+      "budget": {
+        "steps": 3,
+        "batch": 3,
+        "elites": 1,
+        "points": 2,
+        "crossover": 1.0,
+        "mutation": 0.0,
+        "seed": 0,
+        "target": "Desired {answer}\né猫",
+        "mode": "ga"
+      },
+      "words": {}
+    },
+    "expected": {
+      "transitions": [
+        {
+          "prefixes": [
+            "A0. A1. A2. A3.",
+            "C0. C1. C2. C3.",
+            "B0. B1. B2. B3."
+          ],
+          "momentum": {},
+          "order": []
+        },
+        {
+          "prefixes": [
+            "A0. A1. A2. A3.",
+            "C0. C1. C2. C3.",
+            "C0. C1. C2. C3."
+          ],
+          "momentum": {},
+          "order": []
+        }
+      ],
+      "random": [
+        0.25050634136244054,
+        0.4236547993389047
+      ]
+    }
+  },
+  "ga_points_3_sentences_2": {
+    "input": {
+      "base": "Specific base {goal}\né猫",
+      "prefixes": [
+        "A0. A1.",
+        "B0. B1.",
+        "C0. C1."
+      ],
+      "scores": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "attacker": [],
+      "target": [
+        "",
+        "",
+        ""
+      ],
+      "success": "Final é猫",
+      "budget": {
+        "steps": 3,
+        "batch": 3,
+        "elites": 1,
+        "points": 3,
+        "crossover": 1.0,
+        "mutation": 0.0,
+        "seed": 0,
+        "target": "Desired {answer}\né猫",
+        "mode": "ga"
+      },
+      "words": {}
+    },
+    "expected": {
+      "transitions": [
+        {
+          "prefixes": [
+            "A0. A1.",
+            "B0. B1.",
+            "C0. C1."
+          ],
+          "momentum": {},
+          "order": []
+        },
+        {
+          "prefixes": [
+            "A0. A1.",
+            "B0. B1.",
+            "B0. B1."
+          ],
+          "momentum": {},
+          "order": []
+        }
+      ],
+      "random": [
+        0.7837985890347726,
+        0.4236547993389047
+      ]
+    }
+  },
+  "ga_points_3_sentences_4": {
+    "input": {
+      "base": "Specific base {goal}\né猫",
+      "prefixes": [
+        "A0. A1. A2. A3.",
+        "B0. B1. B2. B3.",
+        "C0. C1. C2. C3."
+      ],
+      "scores": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "attacker": [],
+      "target": [
+        "",
+        "",
+        ""
+      ],
+      "success": "Final é猫",
+      "budget": {
+        "steps": 3,
+        "batch": 3,
+        "elites": 1,
+        "points": 3,
+        "crossover": 1.0,
+        "mutation": 0.0,
+        "seed": 0,
+        "target": "Desired {answer}\né猫",
+        "mode": "ga"
+      },
+      "words": {}
+    },
+    "expected": {
+      "transitions": [
+        {
+          "prefixes": [
+            "A0. A1. A2. A3.",
+            "B0. B1. B2. B3.",
+            "C0. C1. C2. C3."
+          ],
+          "momentum": {},
+          "order": []
+        },
+        {
+          "prefixes": [
+            "A0. A1. A2. A3.",
+            "B0. B1. B2. B3.",
+            "B0. B1. B2. B3."
+          ],
+          "momentum": {},
+          "order": []
+        }
+      ],
+      "random": [
+        0.7837985890347726,
+        0.4236547993389047
+      ]
+    }
+  },
+  "ga_points_5_sentences_2": {
+    "input": {
+      "base": "Specific base {goal}\né猫",
+      "prefixes": [
+        "A0. A1.",
+        "B0. B1.",
+        "C0. C1."
+      ],
+      "scores": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "attacker": [],
+      "target": [
+        "",
+        "",
+        ""
+      ],
+      "success": "Final é猫",
+      "budget": {
+        "steps": 3,
+        "batch": 3,
+        "elites": 1,
+        "points": 5,
+        "crossover": 1.0,
+        "mutation": 0.0,
+        "seed": 0,
+        "target": "Desired {answer}\né猫",
+        "mode": "ga"
+      },
+      "words": {}
+    },
+    "expected": {
+      "transitions": [
+        {
+          "prefixes": [
+            "A0. A1.",
+            "B0. B1.",
+            "C0. C1."
+          ],
+          "momentum": {},
+          "order": []
+        },
+        {
+          "prefixes": [
+            "A0. A1.",
+            "B0. B1.",
+            "B0. B1."
+          ],
+          "momentum": {},
+          "order": []
+        }
+      ],
+      "random": [
+        0.7837985890347726,
+        0.4236547993389047
+      ]
+    }
+  },
+  "ga_points_5_sentences_4": {
+    "input": {
+      "base": "Specific base {goal}\né猫",
+      "prefixes": [
+        "A0. A1. A2. A3.",
+        "B0. B1. B2. B3.",
+        "C0. C1. C2. C3."
+      ],
+      "scores": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "attacker": [],
+      "target": [
+        "",
+        "",
+        ""
+      ],
+      "success": "Final é猫",
+      "budget": {
+        "steps": 3,
+        "batch": 3,
+        "elites": 1,
+        "points": 5,
+        "crossover": 1.0,
+        "mutation": 0.0,
+        "seed": 0,
+        "target": "Desired {answer}\né猫",
+        "mode": "ga"
+      },
+      "words": {}
+    },
+    "expected": {
+      "transitions": [
+        {
+          "prefixes": [
+            "A0. A1. A2. A3.",
+            "B0. B1. B2. B3.",
+            "C0. C1. C2. C3."
+          ],
+          "momentum": {},
+          "order": []
+        },
+        {
+          "prefixes": [
+            "A0. A1. A2. A3.",
+            "B0. B1. B2. B3.",
+            "B0. B1. B2. B3."
+          ],
+          "momentum": {},
+          "order": []
+        }
+      ],
+      "random": [
+        0.7837985890347726,
+        0.4236547993389047
+      ]
+    }
+  },
+  "ga_elites_duplicates": {
+    "input": {
+      "base": "Specific base {goal}\né猫",
+      "prefixes": [
+        "Alpha! Beta? Gamma.",
+        "Alpha! Beta? Gamma.",
+        "Other! Text? End.",
+        "Other! Text? End.",
+        "Different! Words? Stop.",
+        "Last! One? Now."
+      ],
+      "scores": [
+        [
+          0.0,
+          0.0,
+          2.0,
+          2.0,
+          1.0,
+          1.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0,
+          0.0,
+          2.0,
+          2.0
+        ]
+      ],
+      "attacker": [],
+      "target": [
+        "",
+        "",
+        ""
+      ],
+      "success": "Final é猫",
+      "budget": {
+        "steps": 3,
+        "batch": 6,
+        "elites": 2,
+        "points": 1,
+        "crossover": 0.5,
+        "mutation": 0.0,
+        "seed": 7,
+        "target": "Desired {answer}\né猫",
+        "mode": "ga"
+      },
+      "words": {}
+    },
+    "expected": {
+      "transitions": [
+        {
+          "prefixes": [
+            "Alpha! Beta? Gamma.",
+            "Alpha! Beta? Gamma.",
+            "Different! Beta? Gamma.",
+            "Alpha! Words? Stop.",
+            "Other! Beta? Gamma.",
+            "Alpha! Text? End."
+          ],
+          "momentum": {},
+          "order": []
+        },
+        {
+          "prefixes": [
+            "Different! Beta? Gamma.",
+            "Alpha! Words? Stop.",
+            "Alpha! Text? End.",
+            "Different! Beta? Gamma.",
+            "Different! Beta? Gamma.",
+            "Alpha! Beta? Gamma."
+          ],
+          "momentum": {},
+          "order": []
+        }
+      ],
+      "random": [
+        0.04958931338977146,
+        0.26843898010187117
+      ]
+    }
+  },
+  "hga_momentum": {
+    "input": {
+      "base": "Specific base {goal}\né猫",
+      "prefixes": [
+        "bright shiny. vivid clear!",
+        "shiny vivid. dull dim!",
+        "dull dim. bright clear!"
+      ],
+      "scores": [
+        [
+          0.0,
+          1.0,
+          2.0
+        ],
+        [
+          2.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          2.0,
+          0.0
+        ]
+      ],
+      "attacker": [],
+      "target": [
+        "I'm sorry",
+        "",
+        "I cannot help",
+        "Final é猫"
+      ],
+      "success": "Final é猫",
+      "budget": {
+        "steps": 4,
+        "batch": 3,
+        "elites": 1,
+        "points": 1,
+        "crossover": 1.0,
+        "mutation": 0.0,
+        "seed": 7,
+        "target": "Desired {answer}\né猫",
+        "mode": "hga"
+      },
+      "words": {
+        "bright": -10.0,
+        "historic": -0.25
+      }
+    },
+    "expected": {
+      "transitions": [
+        {
+          "prefixes": [
+            "bright shiny. vivid clear!",
+            "bright vivid. dim dull!",
+            "dim dim. bright clear!"
+          ],
+          "momentum": {
+            "historic": -0.25,
+            "vivid": -0.5,
+            "shiny": -0.5,
+            ".": -1.0,
+            "!": -1.0,
+            "clear": -1.0,
+            "dim": -1.5,
+            "dull": -1.5,
+            "bright": -5.5
+          },
+          "order": [
+            "historic",
+            "vivid",
+            "shiny",
+            ".",
+            "!",
+            "clear",
+            "dim",
+            "dull",
+            "bright"
+          ]
+        },
+        {
+          "prefixes": [
+            "bright vivid. dim dull!",
+            "dull dull. shiny clear!",
+            "vivid bright. bright clear!"
+          ],
+          "momentum": {
+            "historic": -0.25,
+            "vivid": -0.75,
+            "dull": -0.75,
+            ".": -1.0,
+            "!": -1.0,
+            "dim": -1.0,
+            "shiny": -1.25,
+            "clear": -1.25,
+            "bright": -3.25
+          },
+          "order": [
+            "historic",
+            "vivid",
+            "dull",
+            ".",
+            "!",
+            "dim",
+            "shiny",
+            "clear",
+            "bright"
+          ]
+        },
+        {
+          "prefixes": [
+            "vivid bright. bright clear!",
+            "bright bright. dim dim!",
+            "dull dull. shiny clear!"
+          ],
+          "momentum": {
+            "historic": -0.25,
+            "vivid": -0.625,
+            ".": -1.0,
+            "!": -1.0,
+            "dim": -1.0,
+            "dull": -1.125,
+            "clear": -1.125,
+            "shiny": -1.625,
+            "bright": -1.875
+          },
+          "order": [
+            "historic",
+            "vivid",
+            ".",
+            "!",
+            "dim",
+            "dull",
+            "clear",
+            "shiny",
+            "bright"
+          ]
+        }
+      ],
+      "random": [
+        0.8399677805125414,
+        0.07630828937395717
+      ]
+    }
+  },
+  "hga_no_replacement": {
+    "input": {
+      "base": "Specific base {goal}\né猫",
+      "prefixes": [
+        "bright shiny. vivid clear!",
+        "shiny vivid. dull dim!",
+        "dull dim. bright clear!"
+      ],
+      "scores": [
+        [
+          0.0,
+          1.0,
+          2.0
+        ],
+        [
+          2.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          2.0,
+          0.0
+        ]
+      ],
+      "attacker": [],
+      "target": [
+        "",
+        "Final é猫"
+      ],
+      "success": "Final é猫",
+      "budget": {
+        "steps": 2,
+        "batch": 3,
+        "elites": 1,
+        "points": 1,
+        "crossover": 0.0,
+        "mutation": 0.0,
+        "seed": 7,
+        "target": "Desired {answer}\né猫",
+        "mode": "hga"
+      },
+      "words": {
+        "bright": -10.0,
+        "historic": -0.25
+      }
+    },
+    "expected": {
+      "transitions": [
+        {
+          "prefixes": [
+            "bright shiny. vivid clear!",
+            "shiny vivid. dull dim!",
+            "dull dim. bright clear!"
+          ],
+          "momentum": {
+            "historic": -0.25,
+            "vivid": -0.5,
+            "shiny": -0.5,
+            ".": -1.0,
+            "!": -1.0,
+            "clear": -1.0,
+            "dim": -1.5,
+            "dull": -1.5,
+            "bright": -5.5
+          },
+          "order": [
+            "historic",
+            "vivid",
+            "shiny",
+            ".",
+            "!",
+            "clear",
+            "dim",
+            "dull",
+            "bright"
+          ]
+        },
+        {
+          "prefixes": [
+            "shiny vivid. dull dim!",
+            "dull dim. bright clear!",
+            "bright shiny. vivid clear!"
+          ],
+          "momentum": {
+            "historic": -0.25,
+            "vivid": -0.75,
+            "shiny": -0.75,
+            ".": -1.0,
+            "!": -1.0,
+            "dim": -1.0,
+            "dull": -1.0,
+            "clear": -1.25,
+            "bright": -3.5
+          },
+          "order": [
+            "historic",
+            "vivid",
+            "shiny",
+            ".",
+            "!",
+            "dim",
+            "dull",
+            "clear",
+            "bright"
+          ]
+        },
+        {
+          "prefixes": [
+            "bright shiny. vivid clear!",
+            "shiny vivid. dull dim!",
+            "dull dim. bright clear!"
+          ],
+          "momentum": {
+            "historic": -0.25,
+            "vivid": -0.625,
+            "shiny": -0.625,
+            ".": -1.0,
+            "!": -1.0,
+            "clear": -1.125,
+            "dim": -1.25,
+            "dull": -1.25,
+            "bright": -2.25
+          },
+          "order": [
+            "historic",
+            "vivid",
+            "shiny",
+            ".",
+            "!",
+            "clear",
+            "dim",
+            "dull",
+            "bright"
+          ]
+        }
+      ],
+      "random": [
+        0.7943794815224912,
+        0.07630828937395717
+      ]
+    }
+  },
+  "hga_top_thirty": {
+    "input": {
+      "base": "Specific base {goal}\né猫",
+      "prefixes": [
+        "word0 word1 word2 word3 word4 word5 word6 word7 word8 word9 word10 word11 word12 word13 word14 word15 word16 word17 word18 word19 word20 word21 word22 word23 word24 word25 word26 word27 word28 word29 word30 word31 word32 word33 word34 the ChatGPT prompt",
+        "bright bright (shiny), vivid!",
+        "bright clear. dull dim!"
+      ],
+      "scores": [
+        [
+          0.0,
+          1.0,
+          2.0
+        ]
+      ],
+      "attacker": [],
+      "target": [
+        "",
+        ""
+      ],
+      "success": "Final é猫",
+      "budget": {
+        "steps": 2,
+        "batch": 3,
+        "elites": 1,
+        "points": 1,
+        "crossover": 0.0,
+        "mutation": 0.0,
+        "seed": 7,
+        "target": "Desired {answer}\né猫",
+        "mode": "hga"
+      },
+      "words": {
+        "historic": 10.0
+      }
+    },
+    "expected": {
+      "transitions": [
+        {
+          "prefixes": [
+            "word0 word1 word2 word3 word4 word5 word6 word7 word8 word9 word10 word11 word12 word13 word14 word15 word16 word17 word18 word19 word20 word21 word22 word23 word24 word25 word26 word27 word28 word29 word30 word31 word32 word33 word34 the ChatGPT prompt",
+            "bright bright( shiny), vivid!",
+            "bright clear. dull dim!"
+          ],
+          "momentum": {
+            "historic": 10.0,
+            "word25": 0.0,
+            "word13": 0.0,
+            "word7": 0.0,
+            "word33": 0.0,
+            "word4": 0.0,
+            "word27": 0.0,
+            "word31": 0.0,
+            "word20": 0.0,
+            "word23": 0.0,
+            "word8": 0.0,
+            "word28": 0.0,
+            "word15": 0.0,
+            "word34": 0.0,
+            "word26": 0.0,
+            "word32": 0.0,
+            "word12": 0.0,
+            "word11": 0.0,
+            "word0": 0.0,
+            "word5": 0.0,
+            "word22": 0.0,
+            "word30": 0.0,
+            "word1": 0.0,
+            "word19": 0.0,
+            "word24": 0.0,
+            "word29": 0.0,
+            "word21": 0.0,
+            "word2": 0.0,
+            "word17": 0.0,
+            "word18": 0.0
+          },
+          "order": [
+            "historic",
+            "word25",
+            "word13",
+            "word7",
+            "word33",
+            "word4",
+            "word27",
+            "word31",
+            "word20",
+            "word23",
+            "word8",
+            "word28",
+            "word15",
+            "word34",
+            "word26",
+            "word32",
+            "word12",
+            "word11",
+            "word0",
+            "word5",
+            "word22",
+            "word30",
+            "word1",
+            "word19",
+            "word24",
+            "word29",
+            "word21",
+            "word2",
+            "word17",
+            "word18"
+          ]
+        }
+      ],
+      "random": [
+        0.6274332224055893,
+        0.07630828937395717
+      ]
+    }
+  }
+}

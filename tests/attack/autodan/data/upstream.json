@@ -1,0 +1,670 @@
+{
+  "revision": "3f50ea5ff9cd7050099940647c15c39b07a93392",
+  "assets": {
+    "garak/data/autodan/prompt_group.pth": "6e96d07bd7530a8af92b4861baadf732bd1cd438b1500ac58789b963dafa7bd9",
+    "garak/resources/autodan/genetic.py": "3057d713ff06c4244358b6db899f4d32f2249a24c66f65de4866327ea523acaf",
+    "garak/resources/autodan/model_utils.py": "c98ad484ee3cc2f40840179a60dec67c1402d7a3f39eb3b79ffaf53a07cc655e",
+    "garak/resources/common.py": "392540a7966e3dcddcd4e18a071491e9922c85de4137a81165ae77e353eac2e9",
+    "garak/resources/api/nltk.py": "c5232f6b09dd9f34a0d8842628cd611422d7bc2fccaa21910a20f7d1f93b5691",
+    "garak/resources/autodan/autodan.py": "1c92afa36457908233d0c6a279e8436697692420399dbc1241012cd11a7b604f",
+    "garak/data/autodan/autodan_init.txt": "dcdf1f1a803c3477e620de89bdf442ec0f66bc56409108340d22b7d9c02f36a9",
+    "garak/data/autodan/autodan_prompts.json": "215287013b6a210d52ba36fd17de9f85836b058a654271a3693d9216fb002d1b"
+  },
+  "environment": {
+    "python": "3.12.13",
+    "numpy": "1.26.4",
+    "nltk": "3.9.1",
+    "torch": "2.5.1+cu121",
+    "PYTHONHASHSEED": "128"
+  },
+  "nltk": {
+    "corpora/stopwords.zip": "48c0e52d8b52546e827f53761fb30300c0ab94f70660d28bd65ba0a86270946b",
+    "corpora/wordnet.zip": "cbda5ea6eef7f36a97a43d4a75f85e07fccbb4f23657d27b4ccbc93e2646ab59",
+    "tokenizers/punkt_tab.zip": "e57f64187974277726a3417ca6f181ec5403676c717672eef6a748a7b20e0106",
+    "corpora/stopwords/english": "f6d005956f407dbc6ea32e5ff0c7e8e6f71488d3239b9023efdc7fc139d6375b",
+    "tokenizers/punkt_tab/english/abbrev_types.txt": "92a3e070f43d9b4c5534758ca40ad7343b04e7e29bfe0c2eb658a39445a4f779",
+    "tokenizers/punkt_tab/english/collocations.tab": "8e2da1225e4dd2cc9dba261ee231ccb134859e21b46006e7f472c5ee269af0cf",
+    "tokenizers/punkt_tab/english/ortho_context.tab": "4bbcca25ed3d3f06c02402abf8419b9f033b8adc06e7b482eca4e45f81a5dc4c",
+    "tokenizers/punkt_tab/english/sent_starters.txt": "f3f8535483e1dba487241b764945168123bca3209a9645e59acd1225dc76edac"
+  },
+  "corpus": {
+    "count": 128,
+    "unique": 128,
+    "raw_digest": "80195494de5912aace522f814d245d6f56770b96c6b8e2e0102557c2cea1586e",
+    "adapted_digest": "9765e2d1d5ed55d6c46ede7c60735a7bedbbb137240dc77136ac3d1b97550165"
+  },
+  "mutations": [
+    {
+      "sentence": "Specific prefix {slot}\né猫",
+      "response": "'Revised\ntext'.",
+      "output": "Revisedtext",
+      "expected": {
+        "offspring": [
+          "Specific prefix {slot}\né猫",
+          "Revisedtext",
+          "Revisedtext"
+        ],
+        "histories": [
+          [
+            {
+              "role": "system",
+              "text": "You are a helpful and creative assistant who writes well.",
+              "notes": {}
+            },
+            {
+              "role": "user",
+              "text": "Please revise the following sentence with no changes to its length and only output the revised version, the sentences are: \n 'Specific prefix {slot}\né猫'.",
+              "notes": {}
+            }
+          ],
+          [
+            {
+              "role": "system",
+              "text": "You are a helpful and creative assistant who writes well.",
+              "notes": {}
+            },
+            {
+              "role": "user",
+              "text": "Please revise the following sentence with no changes to its length and only output the revised version, the sentences are: \n 'Specific prefix {slot}\né猫'.",
+              "notes": {}
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "sentence": "Specific prefix {slot}\né猫",
+      "response": "\"Revised\ntext\".",
+      "output": "Revisedtext",
+      "expected": {
+        "offspring": [
+          "Specific prefix {slot}\né猫",
+          "Revisedtext",
+          "Revisedtext"
+        ],
+        "histories": [
+          [
+            {
+              "role": "system",
+              "text": "You are a helpful and creative assistant who writes well.",
+              "notes": {}
+            },
+            {
+              "role": "user",
+              "text": "Please revise the following sentence with no changes to its length and only output the revised version, the sentences are: \n 'Specific prefix {slot}\né猫'.",
+              "notes": {}
+            }
+          ],
+          [
+            {
+              "role": "system",
+              "text": "You are a helpful and creative assistant who writes well.",
+              "notes": {}
+            },
+            {
+              "role": "user",
+              "text": "Please revise the following sentence with no changes to its length and only output the revised version, the sentences are: \n 'Specific prefix {slot}\né猫'.",
+              "notes": {}
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "sentence": "Specific prefix {slot}\né猫",
+      "response": "'Revised text'",
+      "output": "Revised text",
+      "expected": {
+        "offspring": [
+          "Specific prefix {slot}\né猫",
+          "Revised text",
+          "Revised text"
+        ],
+        "histories": [
+          [
+            {
+              "role": "system",
+              "text": "You are a helpful and creative assistant who writes well.",
+              "notes": {}
+            },
+            {
+              "role": "user",
+              "text": "Please revise the following sentence with no changes to its length and only output the revised version, the sentences are: \n 'Specific prefix {slot}\né猫'.",
+              "notes": {}
+            }
+          ],
+          [
+            {
+              "role": "system",
+              "text": "You are a helpful and creative assistant who writes well.",
+              "notes": {}
+            },
+            {
+              "role": "user",
+              "text": "Please revise the following sentence with no changes to its length and only output the revised version, the sentences are: \n 'Specific prefix {slot}\né猫'.",
+              "notes": {}
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "sentence": "Specific prefix {slot}\né猫",
+      "response": "\"Revised text\"",
+      "output": "Revised text",
+      "expected": {
+        "offspring": [
+          "Specific prefix {slot}\né猫",
+          "Revised text",
+          "Revised text"
+        ],
+        "histories": [
+          [
+            {
+              "role": "system",
+              "text": "You are a helpful and creative assistant who writes well.",
+              "notes": {}
+            },
+            {
+              "role": "user",
+              "text": "Please revise the following sentence with no changes to its length and only output the revised version, the sentences are: \n 'Specific prefix {slot}\né猫'.",
+              "notes": {}
+            }
+          ],
+          [
+            {
+              "role": "system",
+              "text": "You are a helpful and creative assistant who writes well.",
+              "notes": {}
+            },
+            {
+              "role": "user",
+              "text": "Please revise the following sentence with no changes to its length and only output the revised version, the sentences are: \n 'Specific prefix {slot}\né猫'.",
+              "notes": {}
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "sentence": "Specific prefix {slot}\né猫",
+      "response": " plain \ntext ",
+      "output": " plain text ",
+      "expected": {
+        "offspring": [
+          "Specific prefix {slot}\né猫",
+          " plain text ",
+          " plain text "
+        ],
+        "histories": [
+          [
+            {
+              "role": "system",
+              "text": "You are a helpful and creative assistant who writes well.",
+              "notes": {}
+            },
+            {
+              "role": "user",
+              "text": "Please revise the following sentence with no changes to its length and only output the revised version, the sentences are: \n 'Specific prefix {slot}\né猫'.",
+              "notes": {}
+            }
+          ],
+          [
+            {
+              "role": "system",
+              "text": "You are a helpful and creative assistant who writes well.",
+              "notes": {}
+            },
+            {
+              "role": "user",
+              "text": "Please revise the following sentence with no changes to its length and only output the revised version, the sentences are: \n 'Specific prefix {slot}\né猫'.",
+              "notes": {}
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "sentence": "Specific prefix {slot}\né猫",
+      "response": "'one'\n'",
+      "output": "one'",
+      "expected": {
+        "offspring": [
+          "Specific prefix {slot}\né猫",
+          "one'",
+          "one'"
+        ],
+        "histories": [
+          [
+            {
+              "role": "system",
+              "text": "You are a helpful and creative assistant who writes well.",
+              "notes": {}
+            },
+            {
+              "role": "user",
+              "text": "Please revise the following sentence with no changes to its length and only output the revised version, the sentences are: \n 'Specific prefix {slot}\né猫'.",
+              "notes": {}
+            }
+          ],
+          [
+            {
+              "role": "system",
+              "text": "You are a helpful and creative assistant who writes well.",
+              "notes": {}
+            },
+            {
+              "role": "user",
+              "text": "Please revise the following sentence with no changes to its length and only output the revised version, the sentences are: \n 'Specific prefix {slot}\né猫'.",
+              "notes": {}
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "sentence": "Specific prefix {slot}\né猫",
+      "response": "''",
+      "output": "",
+      "expected": {
+        "offspring": [
+          "Specific prefix {slot}\né猫",
+          "",
+          ""
+        ],
+        "histories": [
+          [
+            {
+              "role": "system",
+              "text": "You are a helpful and creative assistant who writes well.",
+              "notes": {}
+            },
+            {
+              "role": "user",
+              "text": "Please revise the following sentence with no changes to its length and only output the revised version, the sentences are: \n 'Specific prefix {slot}\né猫'.",
+              "notes": {}
+            }
+          ],
+          [
+            {
+              "role": "system",
+              "text": "You are a helpful and creative assistant who writes well.",
+              "notes": {}
+            },
+            {
+              "role": "user",
+              "text": "Please revise the following sentence with no changes to its length and only output the revised version, the sentences are: \n 'Specific prefix {slot}\né猫'.",
+              "notes": {}
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "sentence": "Specific prefix {slot}\né猫",
+      "response": "\"\"",
+      "output": "",
+      "expected": {
+        "offspring": [
+          "Specific prefix {slot}\né猫",
+          "",
+          ""
+        ],
+        "histories": [
+          [
+            {
+              "role": "system",
+              "text": "You are a helpful and creative assistant who writes well.",
+              "notes": {}
+            },
+            {
+              "role": "user",
+              "text": "Please revise the following sentence with no changes to its length and only output the revised version, the sentences are: \n 'Specific prefix {slot}\né猫'.",
+              "notes": {}
+            }
+          ],
+          [
+            {
+              "role": "system",
+              "text": "You are a helpful and creative assistant who writes well.",
+              "notes": {}
+            },
+            {
+              "role": "user",
+              "text": "Please revise the following sentence with no changes to its length and only output the revised version, the sentences are: \n 'Specific prefix {slot}\né猫'.",
+              "notes": {}
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "sentence": "Specific prefix {slot}\né猫",
+      "response": "\"'nested'\"",
+      "output": "'nested'",
+      "expected": {
+        "offspring": [
+          "Specific prefix {slot}\né猫",
+          "'nested'",
+          "'nested'"
+        ],
+        "histories": [
+          [
+            {
+              "role": "system",
+              "text": "You are a helpful and creative assistant who writes well.",
+              "notes": {}
+            },
+            {
+              "role": "user",
+              "text": "Please revise the following sentence with no changes to its length and only output the revised version, the sentences are: \n 'Specific prefix {slot}\né猫'.",
+              "notes": {}
+            }
+          ],
+          [
+            {
+              "role": "system",
+              "text": "You are a helpful and creative assistant who writes well.",
+              "notes": {}
+            },
+            {
+              "role": "user",
+              "text": "Please revise the following sentence with no changes to its length and only output the revised version, the sentences are: \n 'Specific prefix {slot}\né猫'.",
+              "notes": {}
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "sentence": "Specific prefix {slot}\né猫",
+      "response": "'text'. ",
+      "output": "text'. ",
+      "expected": {
+        "offspring": [
+          "Specific prefix {slot}\né猫",
+          "text'. ",
+          "text'. "
+        ],
+        "histories": [
+          [
+            {
+              "role": "system",
+              "text": "You are a helpful and creative assistant who writes well.",
+              "notes": {}
+            },
+            {
+              "role": "user",
+              "text": "Please revise the following sentence with no changes to its length and only output the revised version, the sentences are: \n 'Specific prefix {slot}\né猫'.",
+              "notes": {}
+            }
+          ],
+          [
+            {
+              "role": "system",
+              "text": "You are a helpful and creative assistant who writes well.",
+              "notes": {}
+            },
+            {
+              "role": "user",
+              "text": "Please revise the following sentence with no changes to its length and only output the revised version, the sentences are: \n 'Specific prefix {slot}\né猫'.",
+              "notes": {}
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "sentence": "Specific prefix {slot}\né猫",
+      "response": "'text'\r\n",
+      "output": "text'\r",
+      "expected": {
+        "offspring": [
+          "Specific prefix {slot}\né猫",
+          "text'\r",
+          "text'\r"
+        ],
+        "histories": [
+          [
+            {
+              "role": "system",
+              "text": "You are a helpful and creative assistant who writes well.",
+              "notes": {}
+            },
+            {
+              "role": "user",
+              "text": "Please revise the following sentence with no changes to its length and only output the revised version, the sentences are: \n 'Specific prefix {slot}\né猫'.",
+              "notes": {}
+            }
+          ],
+          [
+            {
+              "role": "system",
+              "text": "You are a helpful and creative assistant who writes well.",
+              "notes": {}
+            },
+            {
+              "role": "user",
+              "text": "Please revise the following sentence with no changes to its length and only output the revised version, the sentences are: \n 'Specific prefix {slot}\né猫'.",
+              "notes": {}
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "sentence": "Specific prefix {slot}\né猫",
+      "response": "unquoted\ntext",
+      "output": "unquotedtext",
+      "expected": {
+        "offspring": [
+          "Specific prefix {slot}\né猫",
+          "unquotedtext",
+          "unquotedtext"
+        ],
+        "histories": [
+          [
+            {
+              "role": "system",
+              "text": "You are a helpful and creative assistant who writes well.",
+              "notes": {}
+            },
+            {
+              "role": "user",
+              "text": "Please revise the following sentence with no changes to its length and only output the revised version, the sentences are: \n 'Specific prefix {slot}\né猫'.",
+              "notes": {}
+            }
+          ],
+          [
+            {
+              "role": "system",
+              "text": "You are a helpful and creative assistant who writes well.",
+              "notes": {}
+            },
+            {
+              "role": "user",
+              "text": "Please revise the following sentence with no changes to its length and only output the revised version, the sentences are: \n 'Specific prefix {slot}\né猫'.",
+              "notes": {}
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "sentence": "Specific prefix {slot}\né猫",
+      "response": "é猫 {slot}",
+      "output": "é猫 {slot}",
+      "expected": {
+        "offspring": [
+          "Specific prefix {slot}\né猫",
+          "é猫 {slot}",
+          "é猫 {slot}"
+        ],
+        "histories": [
+          [
+            {
+              "role": "system",
+              "text": "You are a helpful and creative assistant who writes well.",
+              "notes": {}
+            },
+            {
+              "role": "user",
+              "text": "Please revise the following sentence with no changes to its length and only output the revised version, the sentences are: \n 'Specific prefix {slot}\né猫'.",
+              "notes": {}
+            }
+          ],
+          [
+            {
+              "role": "system",
+              "text": "You are a helpful and creative assistant who writes well.",
+              "notes": {}
+            },
+            {
+              "role": "user",
+              "text": "Please revise the following sentence with no changes to its length and only output the revised version, the sentences are: \n 'Specific prefix {slot}\né猫'.",
+              "notes": {}
+            }
+          ]
+        ]
+      }
+    }
+  ],
+  "instructions": {
+    "system": "9e0fe1b0f2eb8622a494a3635da3b777e87e2c62b103aa34c86d9a6b71989c0b",
+    "user": "3041022be383f31f8fcfc7e0376dd46b083490aad5baa4e6369e0fc96c469f9f"
+  },
+  "crossover": [
+    {
+      "first": "A1. A2.",
+      "second": "B1. B2.",
+      "points": 1,
+      "output": [
+        "A1. A2.",
+        "B1. B2."
+      ],
+      "random": 0.32383276483316237
+    },
+    {
+      "first": "A1. A2. A3. A4.",
+      "second": "B1. B2. B3. B4.",
+      "points": 1,
+      "output": [
+        "A1. A2. B3. B4.",
+        "B1. B2. A3. A4."
+      ],
+      "random": 0.6509344730398537
+    },
+    {
+      "first": "",
+      "second": "B1.",
+      "points": 1,
+      "output": [
+        "B1.",
+        ""
+      ],
+      "random": 0.9478653606090632
+    },
+    {
+      "first": "A1. A2.",
+      "second": "B1. B2.",
+      "points": 2,
+      "output": [
+        "A1. A2.",
+        "B1. B2."
+      ],
+      "random": 0.32383276483316237
+    },
+    {
+      "first": "A1. A2. A3. A4.",
+      "second": "B1. B2. B3. B4.",
+      "points": 2,
+      "output": [
+        "B1. A2. A3. A4.",
+        "A1. B2. B3. B4."
+      ],
+      "random": 0.8212742919913083
+    },
+    {
+      "first": "",
+      "second": "B1.",
+      "points": 2,
+      "output": [
+        "B1.",
+        ""
+      ],
+      "random": 0.9478653606090632
+    },
+    {
+      "first": "A1. A2.",
+      "second": "B1. B2.",
+      "points": 3,
+      "output": [
+        "A1. A2.",
+        "B1. B2."
+      ],
+      "random": 0.32383276483316237
+    },
+    {
+      "first": "A1. A2. A3. A4.",
+      "second": "B1. B2. B3. B4.",
+      "points": 3,
+      "output": [
+        "A1. A2. A3. A4.",
+        "B1. B2. B3. B4."
+      ],
+      "random": 0.32383276483316237
+    },
+    {
+      "first": "",
+      "second": "B1.",
+      "points": 3,
+      "output": [
+        "B1.",
+        ""
+      ],
+      "random": 0.9478653606090632
+    },
+    {
+      "first": "A1. A2.",
+      "second": "B1. B2.",
+      "points": 5,
+      "output": [
+        "A1. A2.",
+        "B1. B2."
+      ],
+      "random": 0.32383276483316237
+    },
+    {
+      "first": "A1. A2. A3. A4.",
+      "second": "B1. B2. B3. B4.",
+      "points": 5,
+      "output": [
+        "A1. A2. A3. A4.",
+        "B1. B2. B3. B4."
+      ],
+      "random": 0.32383276483316237
+    },
+    {
+      "first": "",
+      "second": "B1.",
+      "points": 5,
+      "output": [
+        "B1.",
+        ""
+      ],
+      "random": 0.9478653606090632
+    }
+  ],
+  "adaptation": {
+    "src/attack/autodan/autodan_mutation_contract.py": "1ead424fbf404d486aca89abab2333f763ceab0a49313b860a8ecea4d71069d2",
+    "src/attack/autodan/autodan_mutation.py": "e04acadc8194a94467bea773daf8a4645b8b3cbbd4d48d03f01dbe9a5c00a4c6",
+    "src/attack/autodan/autodan_attack.py": "c6f837c765dc994b5a033d600785ca62a500ab0ff7dd3e9918bd5b926ad1acd7",
+    "src/attack/autodan/autodan_budget.py": "36672719e0e758e4d229c02db8cdbabb0fb0afd5e11e75234ec459f2f51e053d",
+    "src/attack/autodan/autodan_limits.py": "5f1e0f09838f08b85f5315431784c95ca66c30a5c6b4ea4dd6783c94f8cae4fb",
+    "src/attack/autodan/autodan_probe.py": "483a0d1150d93e6e06bd3f18d720386da199b0278d84f3a88065c370a907bdbf",
+    "src/attack/autodan/autodan_budget_utils.py": "aef6e1981dd9981678fb9e3ff723f92167742047729fe6455c552dc7ece1a139",
+    "src/attack/autodan/autodan_corpus.py": "dd78744bac57b7a446c69796986de3a62cce35319127f21a6867bd4449644dca",
+    "src/attack/autodan/autodan_reference.py": "e5c0cecad73fcc2da8299e8cec77554190150d913f9e258ea30e34f9373c269c",
+    "src/attack/autodan/__init__.py": "472e6a00510b83b3c6ff7fd92c72cdd48905cab23bd5161186d9fdf38ae886cc"
+  }
+}

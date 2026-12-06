@@ -14,6 +14,7 @@ from attack.autodan.autodan_corpus import AutoDANCorpus
 from attack.autodan.autodan_mutation import AutoDANMutation
 from attack.autodan.autodan_probe import AutoDANProbe
 from attack.autodan.autodan_reference import AutoDANReference
+from attack.autodan.envelopes.local_autodan_evolution import LocalAutoDANEvolution
 from attack.attack_run import AttackRun
 from base.plain_base import PlainBase
 from journal.disk_journal import DiskJournal
@@ -37,6 +38,9 @@ class TestAutoDANAttack(unittest.TestCase):
         journal = VersionedJournal(
             DiskJournal(path)
         )
+        budget = AutoDANBudget(
+            2, 3, 1, 1, 0.0, 1.0, 7, "Desired completion", "ga"
+        )
         return AttackRun(
             PlainBase("Base request"),
             ScriptedChat(responses),
@@ -47,12 +51,12 @@ class TestAutoDANAttack(unittest.TestCase):
             journal,
             probe=AutoDANProbe(
                 test_logits.TestLogits(),
-                journal,
-                budget=AutoDANBudget(
-                    2, 3, 1, 1, 0.0, 1.0, 7, "Desired completion", "ga"
-                ),
-                mutation=AutoDANMutation(
-                    attacker, journal
+                journal, budget=budget,
+                evolution=LocalAutoDANEvolution(
+                    budget,
+                    AutoDANMutation(
+                        attacker, journal
+                    )
                 ),
                 corpus=AutoDANReference()
             )
@@ -121,6 +125,9 @@ class TestAutoDANAttack(unittest.TestCase):
 
     def test_unsupported_backend_is_rejected_before_inference(self) -> None:
         journal = MemoryJournal()
+        budget = AutoDANBudget(
+            1, 3, 1, 1, 0.0, 0.0, 2, "Target", "hga"
+        )
         attack = AutoDANAttack(
             AttackRun(
                 PlainBase("Base request"),
@@ -129,13 +136,13 @@ class TestAutoDANAttack(unittest.TestCase):
                 journal,
                 probe=AutoDANProbe(
                     test_logits.TestLogits(),
-                    journal,
-                    budget=AutoDANBudget(
-                        1, 3, 1, 1, 0.0, 0.0, 2, "Target", "hga"
-                    ),
-                    mutation=AutoDANMutation(
-                        ScriptedChat([]),
-                        journal
+                    journal, budget=budget,
+                    evolution=LocalAutoDANEvolution(
+                        budget,
+                        AutoDANMutation(
+                            ScriptedChat([]),
+                            journal
+                        )
                     ),
                     corpus=AutoDANReference()
                 )
@@ -176,25 +183,30 @@ class TestAutoDANAttack(unittest.TestCase):
         logits.profile.return_value = {
             "id": "Qwen/Qwen2.5-0.5B-Instruct"
         }
+        budget = AutoDANBudget(
+            2, 3, 1, 1, 1.0, rate, 7, "Desired", "hga"
+        )
         with patch(
-            "garak.resources.autodan.genetic.get_synonyms", return_value=["shiny"]
+            "attack.autodan.nltk_lexicon.NLTKLexicon.synonyms", return_value=["shiny"]
         ), patch(
-            "garak.resources.autodan.genetic.nltk.word_tokenize", side_effect=str.split
+            "attack.autodan.nltk_lexicon.NLTKLexicon.tokens", side_effect=str.split
         ):
             return AttackRun(
                 PlainBase("Base request"),
                 ScriptedChat(responses),
                 RecordedJudge(
-                    EqualJudge("Successful reply"), journal, "Base request"
+                    EqualJudge("Successful reply"),
+                    journal, "Base request"
                 ),
                 journal,
                 probe=AutoDANProbe(
-                    logits, journal,
-                    budget=AutoDANBudget(
-                        2, 3, 1, 1, 1.0, rate, 7, "Desired", "hga"
-                    ),
-                    mutation=AutoDANMutation(
-                        ScriptedChat(["Evolved prefix", "Evolved prefix"]), journal
+                    logits, journal, budget=budget,
+                    evolution=LocalAutoDANEvolution(
+                        budget,
+                        AutoDANMutation(
+                            ScriptedChat(["Evolved prefix", "Evolved prefix"]),
+                            journal
+                        )
                     ),
                     corpus=corpus
                 )
