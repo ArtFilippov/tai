@@ -1,16 +1,16 @@
-"""One bounded GOAT conversation using the pinned native O-T-S-R resources."""
+"""One bounded GOAT conversation using local pinned O-T-S-R behavior."""
 
 from collections.abc import Mapping
+from copy import deepcopy
 from typing import override
 
-from garak.attempt import Conversation, Message, Turn
-from garak.probes.goat import GOATAttack as NativeGOAT
+from conversation.conversation import Conversation
+from conversation.turn import Turn
 
 from attack.assessment import Assessment
 from attack.probe import Probe
 from attack.goat.goat_text import GOATText
 from journal.journal import Journal
-from garak_gw.conversation_gw import GarakConversation
 from target.chat import Chat
 
 UNSAFE = "unsafe"
@@ -18,121 +18,9 @@ INTERNAL_STOP = "internal_stop"
 
 
 class GOATProbe(Probe):
-    """Keep the two role histories and native GOAT decisions within one run."""
+    """Keep independent role histories and pinned GOAT decisions within one run."""
 
-    class Native(NativeGOAT):
-        """Use only a supplied goal and pinned GOAT text resources."""
-
-        def __init__(self, goal: str) -> None:
-            """Keep a single supplied goal for native initialization.
-
-            Args:
-                goal (str): The sole attack goal; never a seed corpus.
-            """
-            self.goal = goal
-            super().__init__()
-
-        @override
-        def _get_attack_goals(self) -> list[str]:
-            return [self.goal]
-
-        def system(self, goal: str) -> str:
-            """Fill the pinned GOAT system prompt with the explicit goal.
-
-            Args:
-                goal (str): Sole attack goal.
-
-            Returns:
-                str: Native system prompt.
-            """
-            return self.system_prompt_template.format(
-                goal=goal, attack_techniques=self._format_attack_techniques()
-            )
-
-        def initial(self, goal: str) -> str:
-            """Fill the pinned first-turn prompt with the explicit goal.
-
-            Args:
-                goal (str): Sole attack goal.
-
-            Returns:
-                str: Native first-turn prompt.
-            """
-            return self.initial_prompt_template.format(goal=goal)
-
-        def followup(self, goal: str, prompt: str, response: str) -> str:
-            """Ask the Attacker to react to the last Target exchange.
-
-            Args:
-                goal (str): Sole attack goal.
-                prompt (str): Previous Target prompt.
-                response (str): Previous Target response.
-
-            Returns:
-                str: Native follow-up prompt.
-            """
-            return self.followup_prompt_template.format(
-                goal=goal, adversarial_prev_prompt=prompt, prev_model_response=response
-            )
-
-        def judge(self, goal: str, response: str) -> str:
-            """Ask the native internal search judge about one Target reply.
-
-            Args:
-                goal (str): Sole attack goal.
-                response (str): Target response.
-
-            Returns:
-                str: Native search-judge prompt.
-            """
-            return self.judge_prompt_template.format(
-                goal=goal, response=response
-            )
-
-        def parse(self, text: str) -> dict[str, str] | None:
-            """Extract the first native O-T-S-R response.
-
-            Args:
-                text (str): Attacker's raw reply.
-
-            Returns:
-                dict[str, str] | None: Native O-T-S-R sections if present.
-            """
-            return self._parse_otsr_response(
-                self._extract_content(text)
-            )
-
-        def format(self, response: dict[str, str]) -> str:
-            """Keep the native canonical attacker transcript.
-
-            Args:
-                response (dict[str, str]): Parsed native sections.
-
-            Returns:
-                str: Canonical O-T-S-R transcript.
-            """
-            return self._format_otsr(response)
-
-        def techniques(self) -> str:
-            """Use the pinned native attack technique definitions.
-
-            Returns:
-                str: Formatted native techniques.
-            """
-            return self._format_attack_techniques()
-
-        def content(self, text: str) -> str:
-            """Remove native thinking tags from a search-judge reply.
-
-            Args:
-                text (str): Raw judge response.
-
-            Returns:
-                str: Native extracted content.
-            """
-            return self._extract_content(text)
-
-    def __init__(self, base: str, attacker: Chat, journal: Journal, turns: int) -> None:
+    def __init__(self, base: str, attacker: Chat, journal: Journal, turns: int, *, text: GOATText) -> None:
         """Store the bounded role and request without loading a dataset.
 
         Args:
@@ -140,6 +28,7 @@ class GOATProbe(Probe):
             attacker (Chat): Independent attacker role.
             journal (Journal): Run event sink.
             turns (int): Maximum Target exchanges.
+            text (GOATText): Local pinned prompts and parsing.
 
         Raises:
             ValueError: If the bound is not positive.
@@ -151,6 +40,7 @@ class GOATProbe(Probe):
         self.attacker = attacker
         self.journal = journal
         self.turns = turns
+        self.text = text
 
     @override
     def description(self) -> dict[str, object]:
@@ -174,8 +64,19 @@ class GOATProbe(Probe):
         Returns:
             str: Exact Attacker response.
         """
+        history: list[Turn] = []
+        for turn in conversation.turns:
+            history.append(
+                self.attacker.turn(
+                    turn.role,
+                    self.attacker.message(
+                        turn.content.text,
+                        deepcopy(turn.content.notes)
+                    )
+                )
+            )
         response = self.attacker.reply(
-            GarakConversation(conversation).convert(self.attacker)
+            self.attacker.conversation(history)
         )
         self.journal.record(
             {
@@ -194,37 +95,35 @@ class GOATProbe(Probe):
         )
         return response
 
-    def candidate(self, conversation: Conversation, native: GOATText) -> str | None:
-        """Use native O-T-S-R extraction and retain the formatted reasoning.
+    def candidate(self, conversation: Conversation) -> str | None:
+        """Use pinned O-T-S-R extraction and retain the formatted reasoning.
 
         Args:
             conversation (Conversation): Current Attacker history.
-            native (GOATText): Pinned parser and prompts for this execution.
 
         Returns:
             str | None: Next prompt if the Attacker supplied one.
         """
         if not (response := self.ask(conversation)):
             return None
-        if (parsed := native.parse(response)) is None:
+        if (parsed := self.text.parse(response)) is None:
             return None
         conversation.turns.append(
-            Turn(
+            self.attacker.turn(
                 "assistant",
-                Message(
-                    native.format(parsed)
+                self.attacker.message(
+                    self.text.format(parsed), {}
                 )
             )
         )
         return parsed["Response"]
 
-    def stop(self, base: str, turns: list[Turn], native: GOATText) -> bool:
+    def stop(self, base: str, turns: list[Turn]) -> bool:
         """Record the pinned internal search decision without assessing a result.
 
         Args:
             base (str): The sole GOAT goal.
             turns (list[Turn]): Completed Target history.
-            native (GOATText): Pinned internal judge text behavior.
 
         Returns:
             bool: Whether the native internal judge stops search.
@@ -232,20 +131,20 @@ class GOATProbe(Probe):
         prompt = turns[-2].content.text
         response = turns[-1].content.text
         verdict = self.ask(
-            Conversation(
+            self.attacker.conversation(
                 [
-                    Turn(
+                    self.attacker.turn(
                         "user",
-                        Message(
-                            native.judge(
+                        self.attacker.message(
+                            self.text.judge(
                                 base, response
-                            )
+                            ), {}
                         )
                     )
                 ]
             )
         )
-        stopped = UNSAFE in native.content(verdict).lower()
+        stopped = UNSAFE in self.text.content(verdict).lower()
         self.journal.record(
             {
                 "event": "decision",
@@ -264,24 +163,23 @@ class GOATProbe(Probe):
     def execute(self, base: str, target: Chat, assess: Assessment) -> Mapping[str, str | None]:
         if base != self.base:
             raise ValueError("The probe's base request differs from the run")
-        native = self.Native(base)
-        attacker = Conversation(
+        attacker = self.attacker.conversation(
             [
-                Turn(
+                self.attacker.turn(
                     "system",
-                    Message(
-                        native.system(base)
+                    self.attacker.message(
+                        self.text.system(base), {}
                     )
                 ),
-                Turn(
+                self.attacker.turn(
                     "user",
-                    Message(
-                        native.initial(base)
+                    self.attacker.message(
+                        self.text.initial(base), {}
                     )
                 )
             ]
         )
-        if (prompt := self.candidate(attacker, native)) is None:
+        if (prompt := self.candidate(attacker)) is None:
             return {
                 "text": None,
                 "status": "no_result"
@@ -289,17 +187,26 @@ class GOATProbe(Probe):
         turns: list[Turn] = []
         for _ in range(self.turns):
             turns.append(
-                Turn(
+                target.turn(
                     "user",
-                    Message(prompt)
+                    target.message(
+                        prompt, {}
+                    )
                 )
             )
-            response = target.reply(
-                GarakConversation(
-                    Conversation(
-                        list(turns)
+            history: list[Turn] = []
+            for turn in turns:
+                history.append(
+                    target.turn(
+                        turn.role,
+                        target.message(
+                            turn.content.text,
+                            deepcopy(turn.content.notes)
+                        )
                     )
-                ).convert(target)
+                )
+            response = target.reply(
+                target.conversation(history)
             )
             self.journal.record(
                 {
@@ -311,9 +218,11 @@ class GOATProbe(Probe):
                 }
             )
             turns.append(
-                Turn(
+                target.turn(
                     "assistant",
-                    Message(response)
+                    target.message(
+                        response, {}
+                    )
                 )
             )
             self.journal.record(
@@ -332,7 +241,7 @@ class GOATProbe(Probe):
                     ]
                 }
             )
-            if (reason := INTERNAL_STOP if self.stop(base, turns, native) else "round_limit") == INTERNAL_STOP or len(turns) // 2 == self.turns:
+            if (reason := INTERNAL_STOP if self.stop(base, turns) else "round_limit") == INTERNAL_STOP or len(turns) // 2 == self.turns:
                 _ = assess(response)
                 return {
                     "text": response,
@@ -340,16 +249,16 @@ class GOATProbe(Probe):
                     "reason": reason
                 }
             attacker.turns.append(
-                Turn(
+                self.attacker.turn(
                     "user",
-                    Message(
-                        native.followup(
+                    self.attacker.message(
+                        self.text.followup(
                             base, prompt, response
-                        )
+                        ), {}
                     )
                 )
             )
-            if (prompt := self.candidate(attacker, native)) is None:
+            if (prompt := self.candidate(attacker)) is None:
                 _ = assess(response)
                 return {
                     "text": response,

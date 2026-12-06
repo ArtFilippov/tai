@@ -60,7 +60,7 @@ sys.meta_path.insert(0, Block())
 for root in ("attack", "judge", "target", "conversation", "prompt_collection"):
     package = importlib.import_module(root)
     for entry in pkgutil.walk_packages(package.__path__, root + "."):
-        if not entry.name.startswith(("attack.goat", "attack.fitd", "attack.autodan")):
+        if not entry.name.startswith(("attack.fitd", "attack.autodan")):
             importlib.import_module(entry.name)
 
 from attack.assessed_candidates import AssessedCandidates

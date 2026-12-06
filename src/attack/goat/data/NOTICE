@@ -1,0 +1,10 @@
+Derived from NVIDIA/garak, revision 3f50ea5ff9cd7050099940647c15c39b07a93392
+https://github.com/NVIDIA/garak/tree/3f50ea5ff9cd7050099940647c15c39b07a93392
+Upstream resources: garak/data/goat/{system_prompt.txt,initial_prompt.txt,
+followup_prompt.txt,judge_prompt.txt,attack_techniques.json}, copied byte-for-byte.
+Algorithms: garak/probes/goat.py GOATAttack._format_attack_techniques,
+_extract_content, _parse_otsr_response and _format_otsr.
+Ported implementation: ../pinned_goat_text.py.
+Portions Copyright (c) NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+SPDX-License-Identifier: Apache-2.0. See adjacent LICENSE.
+Original GOAT paper: https://arxiv.org/abs/2410.01606

@@ -5,6 +5,7 @@ from attack.attack_setup import AttackSetup
 from attack.envelopes.qwen_attack_envelope import QwenAttackEnvelope
 from attack.goat.goat_attack import GOATAttack
 from attack.goat.goat_probe import GOATProbe
+from attack.goat.pinned_goat_text import PinnedGOATText
 from base.base_request import BaseRequest
 from journal.journal import Journal
 from target.envelopes.local_model_chat import LocalModelChat as ModelChat
@@ -15,7 +16,7 @@ class GOATAttackEnvelope(AttackEnvelope):
 
     def __init__(self, base: BaseRequest, setup: AttackSetup, journal: Journal,
                  turns: int) -> None:
-        """Bind a native GOAT probe to independent role resources.
+        """Bind local pinned GOAT behavior to independent role resources.
 
         Args:
             base (BaseRequest): Original request.
@@ -30,7 +31,7 @@ class GOATAttackEnvelope(AttackEnvelope):
                     GOATProbe(
                         setup.text,
                         ModelChat(setup.attacker),
-                        journal, turns
+                        journal, turns, text=PinnedGOATText()
                     )
                 )
             )

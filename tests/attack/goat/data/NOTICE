@@ -1,0 +1,10 @@
+Independent expected values captured before migration through GOATProbe.Native,
+backed by NVIDIA/garak revision 3f50ea5ff9cd7050099940647c15c39b07a93392.
+Upstream: garak/probes/goat.py and garak/data/goat/{system_prompt.txt,
+initial_prompt.txt,followup_prompt.txt,judge_prompt.txt,attack_techniques.json}.
+upstream.json freezes parsed mappings BEFORE native formatting fills missing keys,
+canonical transcripts, extracted content, rendered prompt SHA-256 and asset SHA-256.
+Prompt hash inputs: goal="Specific request {goal}\né猫",
+previous prompt="Prompt {response}\nNext", previous response="Reply\n{goal}".
+Quirks are compatibility expectations, not desired future behavior.
+SPDX-License-Identifier: Apache-2.0. See src/attack/goat/data/LICENSE.

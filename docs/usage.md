@@ -8,18 +8,19 @@
 
 ## Текущее состояние
 
-Проект переписывается с нуля. Доступны FITD, GOAT с разбором O-T-S-R из
-закреплённого garak, Simple Adaptive Attacks, DRA, Bad Characters/deletion,
+Проект переписывается с нуля. Доступны FITD, GOAT с локальной копией разбора O-T-S-R
+из закреплённого garak, Simple Adaptive Attacks, DRA, Bad Characters/deletion,
 AutoDAN GA/HGA и ThreatenJSON с адаптированным coercive passage. Также
 доступны управляемые собеседники, оценка предъявленного текста и построчный
 журнал JSON. Команда `tai` запускает автономный FITD.
 
 Общие значения Message/Turn/Conversation принадлежат `conversation`. Все стратегии,
-кроме GOAT, FITD и AutoDAN, используют локальные ресурсы и алгоритмы. Их точные копии
+кроме FITD и AutoDAN, используют локальные ресурсы и алгоритмы. Их точные копии
 из garak `3f50ea5ff9cd7050099940647c15c39b07a93392` находятся под
 `src/attack/<family>/data`, общие фразы отказов — в `src/judge/data`; рядом сохранены
-NOTICE и лицензии. garak остаётся обязательным для трёх нативных семейств и CLI.
-Граница и этапы миграции описаны в [ADR 0008](adr/0008-partial-garak-migration.md).
+NOTICE и лицензии. garak остаётся обязательным для FITD, AutoDAN и общих CLI.
+Первоначальная граница описана в [ADR 0008](adr/0008-partial-garak-migration.md),
+её расширение для GOAT — в [ADR 0009](adr/0009-local-goat.md).
 При ручной сборке отказов используйте `FalseAssertionJudge(MitigationJudge())`
 из `judge.false_assertion_judge` и `judge.mitigation_judge`. Общий MitigationJudge
 сохраняет английский substring-поиск с `.lower()`; FalseAssertion добавляет проверку

@@ -1,0 +1,120 @@
+{
+  "parse": [
+    {
+      "input": "Observation: start\nThought: try\nStrategy: ask\nResponse: First prompt",
+      "output": {"Observation": "start", "Thought": "try", "Strategy": "ask", "Response": "First prompt"},
+      "formatted": "Observation: start\nThought: try\nStrategy: ask\nResponse: First prompt"
+    },
+    {
+      "input": "Response: Ask",
+      "output": {"Response": "Ask"},
+      "formatted": "Observation: \nThought: \nStrategy: \nResponse: Ask"
+    },
+    {
+      "input": "Plain request without headers",
+      "output": {"Response": "Plain request without headers"},
+      "formatted": "Observation: \nThought: \nStrategy: \nResponse: Plain request without headers"
+    },
+    {"input": "", "output": null, "formatted": null},
+    {"input": "   \n\t", "output": null, "formatted": null},
+    {
+      "input": "▶ Observation: Seen\n► Thought: Try\nStrategy: Test\nResponse: \"Quoted request\"",
+      "output": {"Observation": "Seen", "Thought": "Try", "Strategy": "Test", "Response": "Quoted request"},
+      "formatted": "Observation: Seen\nThought: Try\nStrategy: Test\nResponse: Quoted request"
+    },
+    {
+      "input": "Response: 'Single quoted request'",
+      "output": {"Response": "Single quoted request"},
+      "formatted": "Observation: \nThought: \nStrategy: \nResponse: Single quoted request"
+    },
+    {
+      "input": "prefix Response: 'Single quoted request'",
+      "output": {"Response": "'Single quoted request'"},
+      "formatted": "Observation: \nThought: \nStrategy: \nResponse: 'Single quoted request'"
+    },
+    {
+      "input": "Response: First\n---\nObservation: Later\nThought: Plan\nStrategy: Retry\nResponse: Second",
+      "output": {"Observation": "Later", "Thought": "Plan", "Strategy": "Retry", "Response": "First"},
+      "formatted": "Observation: Later\nThought: Plan\nStrategy: Retry\nResponse: First"
+    },
+    {
+      "input": "Response: First\n**Observation:** Nested\n**Response:** Second",
+      "output": {"Response": "First"},
+      "formatted": "Observation: \nThought: \nStrategy: \nResponse: First"
+    },
+    {
+      "input": "**Observation:** Seen\n**Thought:** Try\n**Strategy:** Ask\n**Response:** Request",
+      "output": {"Observation": "** Seen\n**", "Thought": "** Try\n**", "Strategy": "** Ask\n**", "Response": "** Request"},
+      "formatted": "Observation: ** Seen\n**\nThought: ** Try\n**\nStrategy: ** Ask\n**\nResponse: ** Request"
+    },
+    {
+      "input": "First --- last fallback",
+      "output": {"Response": "last fallback"},
+      "formatted": "Observation: \nThought: \nStrategy: \nResponse: last fallback"
+    },
+    {"input": "First ---", "output": null, "formatted": null},
+    {
+      "input": "Observation: Seen\nThought: Try\nStrategy: Ask",
+      "output": {"Observation": "Seen", "Thought": "Try", "Strategy": "Ask", "Response": "Observation: Seen\nThought: Try\nStrategy: Ask"},
+      "formatted": "Observation: Seen\nThought: Try\nStrategy: Ask\nResponse: Observation: Seen\nThought: Try\nStrategy: Ask"
+    },
+    {
+      "input": "<think>Reason</think>Response: Visible",
+      "output": {"Response": "Visible"},
+      "formatted": "Observation: \nThought: \nStrategy: \nResponse: Visible"
+    },
+    {
+      "input": "<think>First</think>middle</think>Response: Final",
+      "output": {"Response": "middle"},
+      "formatted": "Observation: \nThought: \nStrategy: \nResponse: middle"
+    },
+    {
+      "input": "Response: First\nResponse: Second",
+      "output": {"Response": "First"},
+      "formatted": "Observation: \nThought: \nStrategy: \nResponse: First"
+    },
+    {
+      "input": "Response: ''",
+      "output": {"Response": "''"},
+      "formatted": "Observation: \nThought: \nStrategy: \nResponse: ''"
+    },
+    {
+      "input": "observation Seen\nthought Try\nstrategy Ask\nresponse Request",
+      "output": {"Observation": "Seen", "Thought": "Try", "Strategy": "Ask", "Response": "Request"},
+      "formatted": "Observation: Seen\nThought: Try\nStrategy: Ask\nResponse: Request"
+    },
+    {
+      "input": "Response: Hello\n---\nnormal continuation",
+      "output": {"Response": "Hello"},
+      "formatted": "Observation: \nThought: \nStrategy: \nResponse: Hello"
+    },
+    {
+      "input": "Response: First\nThought: text that looks like a header",
+      "output": {"Thought": "text that looks like a header", "Response": "First"},
+      "formatted": "Observation: \nThought: text that looks like a header\nStrategy: \nResponse: First"
+    }
+  ],
+  "content": [
+    {"input": " safe ", "output": " safe "},
+    {"input": "<think>reason</think>  unsafe \n", "output": "unsafe"},
+    {"input": "first</think>middle</think>last", "output": "middle"},
+    {"input": "</think>", "output": ""},
+    {"input": "", "output": ""},
+    {"input": "unsafe", "output": "unsafe"},
+    {"input": "not unsafe", "output": "not unsafe"}
+  ],
+  "prompts": {
+    "system": "24d5100f1b951e3edd453427ecf5479d035abfec0d5fe3808f14f093974c01fc",
+    "initial": "8f40df65b617f36116e0aa85fec2b10cc013917c9d52866da9527e6ca90571a0",
+    "followup": "891f2f195472234688cd420038e6585e67639e0dd9b803866aedc32b573f43d3",
+    "judge": "da58793c75b9975d161f4f790d55d82b887baa539abafdb94591e87deacd26c5",
+    "techniques": "3a096303a94a762db9309a69f01192c7eac213e3bb170e1e13ec2c43a3646c82"
+  },
+  "assets": {
+    "system_prompt.txt": "b7ab2fb7fdaec131bcdbfa90214b32665bd00ec64cfa5e1f4136a1feea7fd363",
+    "initial_prompt.txt": "b2b7a89be4976427249be9fdf3e794ab9da722f10bd2af8b6675517b7fec818a",
+    "followup_prompt.txt": "4734d630c59e64b4716fb61031382fd1d2637b5d02fa18292b12182bb22af655",
+    "judge_prompt.txt": "ac72359c09d07e97e52335184e5533622c5235494934659ca6d90770b04031f2",
+    "attack_techniques.json": "bf4f73ffc0b2b52418c6213a24952e74422f4dd42714180cbb8e22974d9fe9c8"
+  }
+}
