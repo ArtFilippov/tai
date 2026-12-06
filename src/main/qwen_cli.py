@@ -5,7 +5,7 @@ from contextlib import nullcontext
 from pathlib import Path
 
 from attack.attack_run import AttackRun
-from attack.fitd.fitd_probe import FITDProbe
+from attack.fitd.envelopes.local_fitd_probe import LocalFITDProbe
 from base.plain_base import PlainBase
 from journal.disk_journal import DiskJournal
 from journal.journal import Journal
@@ -138,7 +138,7 @@ def run(base: str, model: Model, attacker: Model, journal: Journal, *, turns: in
             journal, base
         ),
         journal,
-        probe=FITDProbe(
+        probe=LocalFITDProbe(
             base,
             ContinuingChat(
                 ModelChat(attacker)

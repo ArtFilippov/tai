@@ -2,7 +2,7 @@
 
 from attack.attack_envelope import AttackEnvelope
 from attack.attack_setup import AttackSetup
-from attack.fitd.fitd_probe import FITDProbe
+from attack.fitd.envelopes.local_fitd_probe import LocalFITDProbe
 from attack.envelopes.qwen_attack_envelope import QwenAttackEnvelope
 from base.base_request import BaseRequest
 from journal.journal import Journal
@@ -26,7 +26,7 @@ class FITDAttackEnvelope(AttackEnvelope):
         super().__init__(
             QwenAttackEnvelope(
                 base, setup, journal,
-                FITDProbe(
+                LocalFITDProbe(
                     setup.text,
                     ContinuingChat(
                         ModelChat(setup.attacker)

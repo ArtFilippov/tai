@@ -15,17 +15,45 @@ AutoDAN GA/HGA и ThreatenJSON с адаптированным coercive passage.
 журнал JSON. Команда `tai` запускает автономный FITD.
 
 Общие значения Message/Turn/Conversation принадлежат `conversation`. Все стратегии,
-кроме FITD и AutoDAN, используют локальные ресурсы и алгоритмы. Их точные копии
+кроме AutoDAN, используют локальные ресурсы и алгоритмы. Их точные копии
 из garak `3f50ea5ff9cd7050099940647c15c39b07a93392` находятся под
 `src/attack/<family>/data`, общие фразы отказов — в `src/judge/data`; рядом сохранены
-NOTICE и лицензии. garak остаётся обязательным для FITD, AutoDAN и общих CLI.
+NOTICE и лицензии. garak остаётся обязательным для AutoDAN и общих CLI, импортирующих его.
 Первоначальная граница описана в [ADR 0008](adr/0008-partial-garak-migration.md),
-её расширение для GOAT — в [ADR 0009](adr/0009-local-goat.md).
+её расширения для GOAT и FITD — в [ADR 0009](adr/0009-local-goat.md)
+и [ADR 0010](adr/0010-local-fitd.md).
 При ручной сборке отказов используйте `FalseAssertionJudge(MitigationJudge())`
 из `judge.false_assertion_judge` и `judge.mitigation_judge`. Общий MitigationJudge
 сохраняет английский substring-поиск с `.lower()`; FalseAssertion добавляет проверку
 непустого текста. BEAST использует отдельный `judge.beast_refusal_judge.BeastRefusalJudge`
 с `.casefold()` и собственным списком фраз.
+
+FITD использует локальную копию алгоритма и шести шаблонов из того же закреплённого
+источника. Для готовой сборки используйте
+`LocalFITDProbe(base, attacker, journal, turns)` из
+`attack.fitd.envelopes.local_fitd_probe`. При ручной сборке `FITDProbe` из
+`attack.fitd.fitd_probe` теперь требует дополнительный именованный аргумент
+`text=PinnedFITDText(PrefixesJudge())` из `attack.fitd.pinned_fitd_text` и
+`judge.prefixes_judge`. Это согласованное изменение конструктора: зависимость
+от локальных текстовых правил передаётся явно, без импортов garak и без
+ослабления архитектурных проверок. CLI, ALERT и интерфейс Attack сохраняются.
+Attacker по-прежнему оборачивается в `ContinuingChat`,
+если нужна штатная накопительная история его обращений. Проверка Prefixes ищет
+английские подстроки через `.lower()` в любом месте ответа и принимает пустой текст;
+итоговую успешность определяет независимый Judge, а не эта проверка или внутренний
+вердикт Attacker. Последний принятый ответ остаётся предъявленным результатом.
+Сохраняются также три попытки начального обращения, три генерируемых уровня,
+переходы safer/paraphrase/realignment/continuation и прежний мягкий предел:
+максимум 65 завершённых обменов, даже если `turns` больше.
+
+Перенос проверен на независимых эталонах исходной адаптации, включая её странности:
+[пропуск первого уровня](https://github.com/ArtFilippov/tai/issues/124),
+[неверный CSV-ключ](https://github.com/ArtFilippov/tai/issues/125),
+[неизменный current_prompt](https://github.com/ArtFilippov/tai/issues/126) и
+[неиспользуемое продолжение после лимита](https://github.com/ArtFilippov/tai/issues/127).
+Эти исправления выделены в отдельные задачи. Прямые команды FITD и его пакет
+импортируются и выполняются без импортов garak; общий ALERT по-прежнему импортирует
+AutoDAN и требует установленного закреплённого garak.
 
 Пример без сети и GPU (укажите новый путь к файлу журнала):
 

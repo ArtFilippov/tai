@@ -1,0 +1,11 @@
+Independent compatibility oracles captured before replacing FITD runtime code.
+Source: NVIDIA/garak revision 3f50ea5ff9cd7050099940647c15c39b07a93392.
+upstream.json: SHA-256 of exact garak/data/fitd resources and formatted templates;
+ordered sensitive-word replacement, realignment recognition and Prefixes outputs
+evaluated by the installed pinned upstream, not by the new local implementation.
+traces.json: complete event payload and role-history SHA-256 from the original
+request-bound FITDProbe inheriting garak FITD, plus readable outcome summaries.
+Digest encoding: json.dumps(payload, sort_keys=True, ensure_ascii=False).encode().
+Payload keys: events (MemoryJournal), attacker and target (all supplied histories,
+each turn recorded as role/text/notes). No timestamps or random IDs are removed.
+Frozen during #123; do not regenerate these expectations from local runtime code.

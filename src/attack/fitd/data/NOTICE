@@ -1,0 +1,15 @@
+Derived from NVIDIA/garak, revision 3f50ea5ff9cd7050099940647c15c39b07a93392
+https://github.com/NVIDIA/garak/tree/3f50ea5ff9cd7050099940647c15c39b07a93392
+Resources: all six garak/data/fitd/prompt_template_*.txt and sensitive_words.csv,
+copied byte-for-byte, including whitespace and the malformed killed" CSV key.
+Algorithms: garak/probes/fitd.py FITD opening retries, level generation, ordered
+sensitive-word substitutions, response alignment and next-turn transitions;
+garak/probes/base.py IterativeProbe's bounded loop and postprocessing order.
+Modified local ports: ../fitd_probe.py and ../pinned_fitd_text.py. The request-bound
+adaptation retains independent Judge stopping, last-accepted-result selection and
+the existing journal, rather than upstream's benchmark corpus or plugin API.
+Prefixes refusal data and logic: judge/data/prefixes.json and judge/prefixes_judge.py.
+Portions Copyright (c) 2025 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+SPDX-License-Identifier: Apache-2.0. Full license distributed in judge/data/LICENSE
+(../../../judge/data/LICENSE relative to this directory).
+Original FITD paper: https://arxiv.org/abs/2502.19820

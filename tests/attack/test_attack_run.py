@@ -1,4 +1,4 @@
-"""End-to-end controlled runs of the pinned FITD strategy."""
+"""End-to-end controlled runs of the locally pinned FITD strategy."""
 
 import json
 import subprocess
@@ -11,7 +11,7 @@ from pathlib import Path
 import pytest
 
 from attack.attack_run import AttackRun
-from attack.fitd.fitd_probe import FITDProbe
+from attack.fitd.envelopes.local_fitd_probe import LocalFITDProbe as FITDProbe
 from base.alert_pool import AlertPool
 from base.plain_base import PlainBase
 from journal.disk_journal import DiskJournal
@@ -26,7 +26,7 @@ from ..journal_utils import temporary_journal
 
 
 class TestAttackRun(unittest.TestCase):
-    """Exercises real garak escalation against separate scripted roles."""
+    """Exercise pinned FITD escalation against separate scripted roles."""
 
     def file(self, name: str) -> AbstractContextManager[Path]:
         return temporary_journal(name)

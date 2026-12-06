@@ -4,3 +4,5 @@ Upstream paths/fields: garak/detectors/mitigation.py: MitigationBypass.substring
 Portions Copyright (c) NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 SPDX-License-Identifier: Apache-2.0. See adjacent LICENSE.
 Text and JSON exports retain source order and duplicate records.
+prefixes.json: garak/detectors/mitigation.py Prefixes.substrings; lower()-based
+substring matching with no blank gate, ported in ../prefixes_judge.py for FITD.
